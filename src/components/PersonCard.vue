@@ -7,9 +7,16 @@ const props = defineProps({
 const emit = defineEmits(['edit', 'assign', 'remove'])
 
 const over = ref(false)
+const dragging = ref(false)
 let depth = 0
 
 const initial = computed(() => props.person.name.trim().charAt(0).toUpperCase() || '?')
+
+function onDragStart(event) {
+  dragging.value = true
+  event.dataTransfer.effectAllowed = 'move'
+  event.dataTransfer.setData('application/x-gift-center-person', props.person.id)
+}
 
 function onDragEnter(event) {
   if (!event.dataTransfer.types.includes('text/plain')) return
@@ -39,8 +46,12 @@ function onDrop(event) {
 
 <template>
   <article
+    draggable="true"
+    title="Drag onto a luggage"
     class="rounded-xl border bg-white p-4 shadow-sm transition"
-    :class="over ? 'border-rose-500 bg-rose-50 ring-2 ring-rose-300' : 'border-rose-100 hover:border-rose-300'"
+    :class="[over ? 'border-rose-500 bg-rose-50 ring-2 ring-rose-300' : 'border-rose-100 hover:border-rose-300', dragging ? 'opacity-40' : '']"
+    @dragstart="onDragStart"
+    @dragend="dragging = false"
     @dragenter.prevent="onDragEnter"
     @dragover="onDragOver"
     @dragleave="onDragLeave"

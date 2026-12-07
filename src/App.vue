@@ -2,9 +2,19 @@
 import { computed, ref, watch } from 'vue'
 import GiftCard from './components/GiftCard.vue'
 import PersonCard from './components/PersonCard.vue'
+import LuggageCard from './components/LuggageCard.vue'
 import EditDialog from './components/EditDialog.vue'
 import DataDialog from './components/DataDialog.vue'
-import { assignGift, parseGiftCenter, sortGifts, sortPeople, uid, unassignGift } from './gifts.js'
+import {
+  assignGift,
+  assignPersonToLuggage,
+  parseGiftCenter,
+  sortGifts,
+  sortPeople,
+  uid,
+  unassignGift,
+  unassignPersonFromLuggage,
+} from './gifts.js'
 
 const STORAGE_KEY = 'gift-center-v1'
 
@@ -21,6 +31,7 @@ function seedState() {
       { id: uid(), name: 'Bob', assignments: [] },
       { id: uid(), name: 'Charlie', assignments: [] },
     ],
+    luggages: [],
   }
 }
 
@@ -40,6 +51,8 @@ function loadState() {
 const initial = loadState()
 const gifts = ref(initial.gifts)
 const people = ref(initial.people)
+const luggages = ref(initial.luggages)
+const showLuggages = ref(false)
 const editing = ref(null)
 const dataDialog = ref(null)
 const giftSort = ref('name-asc')
@@ -52,7 +65,9 @@ const personFilters = [
   { value: 'unassigned', label: 'Unassigned' },
 ]
 
-const exportPayload = computed(() => JSON.stringify({ gifts: gifts.value, people: people.value }, null, 2))
+const exportPayload = computed(() =>
+  JSON.stringify({ gifts: gifts.value, people: people.value, luggages: luggages.value }, null, 2),
+)
 const sortedGifts = computed(() => sortGifts(gifts.value, giftSort.value))
 const sortedPeople = computed(() => sortPeople(people.value, personSort.value))
 const visiblePeople = computed(() => {
@@ -62,10 +77,13 @@ const visiblePeople = computed(() => {
 })
 
 watch(
-  [gifts, people],
+  [gifts, people, luggages],
   () => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ gifts: gifts.value, people: people.value }))
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ gifts: gifts.value, people: people.value, luggages: luggages.value }),
+      )
     } catch {
       // Storage can be unavailable (private mode / quota); the app still works in memory.
     }
@@ -89,12 +107,20 @@ function editPerson(person) {
   editing.value = { kind: 'person', id: person.id, name: person.name }
 }
 
+function addLuggage() {
+  editing.value = { kind: 'luggage', id: null, name: '', capacity: '' }
+}
+
 function save(form) {
   if (form.kind === 'gift') {
     const existing = gifts.value.find((g) => g.id === form.id)
     const values = { name: form.name, quantity: form.quantity, weight: form.weight, note: form.note }
     if (existing) Object.assign(existing, values)
     else gifts.value.push({ id: uid(), ...values })
+  } else if (form.kind === 'luggage') {
+    const existing = luggages.value.find((l) => l.id === form.id)
+    if (existing) Object.assign(existing, { name: form.name, capacity: form.capacity })
+    else luggages.value.push({ id: uid(), name: form.name, capacity: form.capacity, personIds: [] })
   } else {
     const existing = people.value.find((p) => p.id === form.id)
     if (existing) existing.name = form.name
@@ -111,10 +137,19 @@ function removeGiftFromPerson(personId, assignmentId) {
   unassignGift({ gifts: gifts.value, people: people.value }, personId, assignmentId)
 }
 
+function dropPersonOnLuggage(luggageId, personId) {
+  assignPersonToLuggage({ luggages: luggages.value, people: people.value }, luggageId, personId)
+}
+
+function removePersonFromLuggage(luggageId, personId) {
+  unassignPersonFromLuggage(luggages.value, luggageId, personId)
+}
+
 function resetData() {
-  if (!confirm('Reset all gifts and people? This cannot be undone.')) return
+  if (!confirm('Reset all gifts, people, and luggages? This cannot be undone.')) return
   gifts.value = []
   people.value = []
+  luggages.value = []
 }
 
 function openExport() {
@@ -133,6 +168,7 @@ function importData(raw) {
   }
   gifts.value = result.data.gifts
   people.value = result.data.people
+  luggages.value = result.data.luggages
   dataDialog.value = null
 }
 </script>
@@ -182,7 +218,16 @@ function importData(raw) {
     </header>
 
     <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-      <div class="grid items-start gap-6 lg:grid-cols-2">
+      <div class="mb-4 flex justify-end">
+        <button
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-white px-4 py-2 text-sm font-semibold text-rose-700 shadow-sm transition hover:border-rose-300 hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
+          @click="showLuggages = !showLuggages"
+        >
+          {{ showLuggages ? 'Hide Luggage Column' : 'Show Luggage Column' }}
+        </button>
+      </div>
+      <div class="grid items-start gap-6" :class="showLuggages ? 'lg:grid-cols-3' : 'lg:grid-cols-2'">
         <section class="overflow-hidden rounded-2xl border border-rose-100 bg-white shadow-sm">
           <div class="flex items-center justify-between gap-3 border-b border-rose-100 px-4 py-3">
             <div class="flex items-center gap-2">
@@ -218,7 +263,12 @@ function importData(raw) {
           </div>
 
           <div class="min-h-48 p-4" @dblclick.self="addGift">
-            <div v-if="gifts.length" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" @dblclick.self="addGift">
+            <div
+              v-if="gifts.length"
+              class="grid gap-3"
+              :class="showLuggages ? '2xl:grid-cols-2' : 'sm:grid-cols-2 xl:grid-cols-3'"
+              @dblclick.self="addGift"
+            >
               <GiftCard v-for="gift in sortedGifts" :key="gift.id" :gift="gift" @edit="editGift(gift)" />
             </div>
             <p v-else class="pointer-events-none py-12 text-center text-sm text-rose-400">
@@ -285,7 +335,12 @@ function importData(raw) {
           </div>
 
           <div class="min-h-48 p-4" @dblclick.self="addPerson">
-            <div v-if="visiblePeople.length" class="grid gap-3 sm:grid-cols-2" @dblclick.self="addPerson">
+            <div
+              v-if="visiblePeople.length"
+              class="grid gap-3"
+              :class="showLuggages ? '' : 'sm:grid-cols-2'"
+              @dblclick.self="addPerson"
+            >
               <PersonCard
                 v-for="person in visiblePeople"
                 :key="person.id"
@@ -304,6 +359,43 @@ function importData(raw) {
             </p>
             <p v-else class="pointer-events-none py-12 text-center text-sm text-rose-400">
               No people yet. Double-click here or use “Add person”.
+            </p>
+          </div>
+        </section>
+
+        <section v-if="showLuggages" class="overflow-hidden rounded-2xl border border-rose-100 bg-white shadow-sm">
+          <div class="flex items-center justify-between gap-3 border-b border-rose-100 px-4 py-3">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold uppercase tracking-wider text-rose-700">Luggages</h2>
+              <span class="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-700">
+                {{ luggages.length }}
+              </span>
+            </div>
+            <button
+              type="button"
+              class="inline-flex items-center gap-1 rounded-full bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
+              @click="addLuggage"
+            >
+              <svg viewBox="0 0 20 20" fill="currentColor" class="size-3.5" aria-hidden="true">
+                <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
+              </svg>
+              Add luggage
+            </button>
+          </div>
+
+          <div class="min-h-48 p-4" @dblclick.self="addLuggage">
+            <div v-if="luggages.length" class="grid gap-3" @dblclick.self="addLuggage">
+              <LuggageCard
+                v-for="luggage in luggages"
+                :key="luggage.id"
+                :luggage="luggage"
+                :people="people"
+                @assign="dropPersonOnLuggage(luggage.id, $event)"
+                @remove="removePersonFromLuggage(luggage.id, $event)"
+              />
+            </div>
+            <p v-else class="pointer-events-none py-12 text-center text-sm text-rose-400">
+              No luggages yet. Double-click here or use “Add luggage”.
             </p>
           </div>
         </section>

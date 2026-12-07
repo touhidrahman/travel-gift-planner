@@ -103,7 +103,39 @@ export function parseGiftCenter(raw) {
     people.push({ id: person.id, name: person.name, assignments })
   }
 
-  return { data: { gifts, people } }
+  if (data.luggages !== undefined && !Array.isArray(data.luggages)) {
+    return { error: 'The "luggages" field must be an array.' }
+  }
+
+  const luggages = []
+  const luggageIds = new Set()
+  for (const luggage of data.luggages ?? []) {
+    if (
+      !isRecord(luggage) ||
+      typeof luggage.id !== 'string' ||
+      !luggage.id ||
+      typeof luggage.name !== 'string' ||
+      !Number.isFinite(luggage.capacity) ||
+      luggage.capacity <= 0 ||
+      !Array.isArray(luggage.personIds)
+    ) {
+      return { error: 'Every luggage needs a unique id, a name, a capacity above 0 kg, and a personIds array.' }
+    }
+    if (luggageIds.has(luggage.id)) return { error: 'Luggage ids must be unique.' }
+    luggageIds.add(luggage.id)
+
+    const ids = []
+    for (const personId of luggage.personIds) {
+      if (typeof personId !== 'string' || !personIds.has(personId)) {
+        return { error: 'Luggage personIds must reference existing people.' }
+      }
+      if (!ids.includes(personId)) ids.push(personId)
+    }
+
+    luggages.push({ id: luggage.id, name: luggage.name, capacity: luggage.capacity, personIds: ids })
+  }
+
+  return { data: { gifts, people, luggages } }
 }
 
 // Move one unit of a gift to a person. The gift card disappears when its last unit leaves.
@@ -145,6 +177,33 @@ export function unassignGift({ gifts, people }, personId, assignmentId) {
       note: assignment.note,
     })
   }
+}
+
+// A person can ride in only one luggage, so dropping them moves them between luggages.
+export function assignPersonToLuggage({ luggages, people }, luggageId, personId) {
+  const luggage = luggages.find((l) => l.id === luggageId)
+  if (!luggage || !people.some((p) => p.id === personId)) return
+  if (luggage.personIds.includes(personId)) return
+
+  for (const item of luggages) item.personIds = item.personIds.filter((id) => id !== personId)
+  luggage.personIds.push(personId)
+}
+
+export function unassignPersonFromLuggage(luggages, luggageId, personId) {
+  const luggage = luggages.find((l) => l.id === luggageId)
+  if (!luggage) return
+  luggage.personIds = luggage.personIds.filter((id) => id !== personId)
+}
+
+export function personGiftWeight(person) {
+  return person.assignments.reduce((sum, assignment) => sum + assignment.weight, 0)
+}
+
+export function luggageWeight(luggage, people) {
+  return luggage.personIds.reduce((sum, id) => {
+    const person = people.find((p) => p.id === id)
+    return person ? sum + personGiftWeight(person) : sum
+  }, 0)
 }
 
 export function sortGifts(gifts, sort) {

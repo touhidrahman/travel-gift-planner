@@ -1,6 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { assignGift, parseGiftCenter, sortGifts, sortPeople, unassignGift } from './gifts.js'
+import {
+  assignGift,
+  assignPersonToLuggage,
+  luggageWeight,
+  parseGiftCenter,
+  sortGifts,
+  sortPeople,
+  unassignGift,
+  unassignPersonFromLuggage,
+} from './gifts.js'
 
 function makeState() {
   return {
@@ -77,6 +86,7 @@ test('imports valid data and fills in optional text fields', () => {
     weight: 0,
     note: '',
   })
+  assert.deepEqual(result.data.luggages, [])
 })
 
 test('upgrades old text weights to kilograms on import', () => {
@@ -140,4 +150,63 @@ test('sorts people by name or assigned gift count', () => {
   assert.deepEqual(sortPeople(people, 'name-asc').map((p) => p.id), ['p2', 'p3', 'p1'])
   assert.deepEqual(sortPeople(people, 'count-desc').map((p) => p.id), ['p1', 'p3', 'p2'])
   assert.deepEqual(sortPeople(people, 'count-asc').map((p) => p.id), ['p2', 'p3', 'p1'])
+})
+
+test('imports luggages that reference existing people', () => {
+  const result = parseGiftCenter(
+    JSON.stringify({
+      gifts: [],
+      people: [{ id: 'p1', name: 'Alice', assignments: [] }],
+      luggages: [{ id: 'l1', name: 'Carry-on', capacity: 7, personIds: ['p1'] }],
+    }),
+  )
+  assert.deepEqual(result.data.luggages, [{ id: 'l1', name: 'Carry-on', capacity: 7, personIds: ['p1'] }])
+})
+
+test('rejects invalid luggages on import', () => {
+  assert.match(
+    parseGiftCenter(
+      JSON.stringify({
+        gifts: [],
+        people: [],
+        luggages: [{ id: 'l1', name: 'Bag', capacity: 0, personIds: [] }],
+      }),
+    ).error,
+    /capacity above 0/,
+  )
+  assert.match(
+    parseGiftCenter(
+      JSON.stringify({
+        gifts: [],
+        people: [],
+        luggages: [{ id: 'l1', name: 'Bag', capacity: 5, personIds: ['missing'] }],
+      }),
+    ).error,
+    /reference existing people/,
+  )
+})
+
+test('moves a person between luggages and totals their gift weights', () => {
+  const state = {
+    people: [
+      { id: 'p1', name: 'Alice', assignments: [{ weight: 0.4 }, { weight: 0.25 }] },
+      { id: 'p2', name: 'Bob', assignments: [{ weight: 1 }] },
+    ],
+    luggages: [
+      { id: 'l1', name: 'Carry-on', capacity: 5, personIds: [] },
+      { id: 'l2', name: 'Checked', capacity: 20, personIds: [] },
+    ],
+  }
+
+  assignPersonToLuggage(state, 'l1', 'p1')
+  assignPersonToLuggage(state, 'l1', 'p2')
+  assert.deepEqual(state.luggages[0].personIds, ['p1', 'p2'])
+  assert.ok(Math.abs(luggageWeight(state.luggages[0], state.people) - 1.65) < 1e-9)
+
+  assignPersonToLuggage(state, 'l2', 'p1')
+  assert.deepEqual(state.luggages[0].personIds, ['p2'])
+  assert.deepEqual(state.luggages[1].personIds, ['p1'])
+
+  unassignPersonFromLuggage(state.luggages, 'l2', 'p1')
+  assert.deepEqual(state.luggages[1].personIds, [])
 })

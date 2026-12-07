@@ -8,7 +8,15 @@ const emit = defineEmits(['save', 'close'])
 
 const form = reactive({ ...props.item })
 const isGift = computed(() => form.kind === 'gift')
-const title = computed(() => `${form.id ? 'Edit' : 'Add'} ${isGift.value ? 'gift' : 'person'}`)
+const isLuggage = computed(() => form.kind === 'luggage')
+const title = computed(
+  () => `${form.id ? 'Edit' : 'Add'} ${isGift.value ? 'gift' : isLuggage.value ? 'luggage' : 'person'}`,
+)
+const nameId = computed(() => `${form.kind}-name`)
+const nameLabel = computed(() => (isGift.value ? 'Gift name' : isLuggage.value ? 'Luggage name' : 'Person name'))
+const namePlaceholder = computed(() =>
+  isGift.value ? 'e.g. Chocolate box' : isLuggage.value ? 'e.g. Carry-on' : 'e.g. Alice',
+)
 const error = ref('')
 const nameInput = ref(null)
 
@@ -50,6 +58,16 @@ function submit() {
     return
   }
 
+  if (isLuggage.value) {
+    const capacity = Number(form.capacity)
+    if (!Number.isFinite(capacity) || capacity <= 0) {
+      error.value = 'Capacity must be a number in kg greater than 0.'
+      return
+    }
+    emit('save', { ...form, name, capacity })
+    return
+  }
+
   emit('save', { ...form, name })
 }
 </script>
@@ -84,17 +102,17 @@ function submit() {
 
         <form class="mt-5 space-y-4" @submit.prevent="submit">
           <div>
-            <label :for="isGift ? 'gift-name' : 'person-name'" class="mb-1 block text-sm font-medium text-rose-900">
-              {{ isGift ? 'Gift name' : 'Person name' }}
+            <label :for="nameId" class="mb-1 block text-sm font-medium text-rose-900">
+              {{ nameLabel }}
             </label>
             <input
-              :id="isGift ? 'gift-name' : 'person-name'"
+              :id="nameId"
               ref="nameInput"
               v-model="form.name"
               type="text"
               maxlength="80"
               class="w-full rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm text-rose-950 outline-none transition placeholder:text-rose-300 focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
-              :placeholder="isGift ? 'e.g. Chocolate box' : 'e.g. Alice'"
+              :placeholder="namePlaceholder"
             />
           </div>
 
@@ -134,6 +152,21 @@ function submit() {
                 placeholder="Anything worth remembering"
                 class="w-full resize-none rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm text-rose-950 outline-none transition placeholder:text-rose-300 focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
               ></textarea>
+            </div>
+          </template>
+
+          <template v-else-if="isLuggage">
+            <div>
+              <label for="luggage-capacity" class="mb-1 block text-sm font-medium text-rose-900">Capacity (kg)</label>
+              <input
+                id="luggage-capacity"
+                v-model.number="form.capacity"
+                type="number"
+                min="0.1"
+                step="0.1"
+                placeholder="e.g. 23"
+                class="w-full rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm text-rose-950 outline-none transition placeholder:text-rose-300 focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
+              />
             </div>
           </template>
 
