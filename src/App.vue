@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import AppHeader from './components/AppHeader.vue'
 import GiftsColumn from './components/GiftsColumn.vue'
 import PeopleColumn from './components/PeopleColumn.vue'
@@ -27,6 +27,8 @@ const {
 const showLuggages = ref(false)
 const editing = ref(null)
 const dataDialog = ref(null)
+
+const assignedPersonIds = computed(() => luggages.value.flatMap((luggage) => luggage.personIds))
 
 function addGift() {
   editing.value = { kind: 'gift', id: null, name: '', quantity: 1, weight: 0, note: '' }
@@ -96,6 +98,7 @@ function importData(raw) {
         <GiftsColumn :gifts="gifts" :show-luggages="showLuggages" @add="addGift" @edit="editGift" />
         <PeopleColumn
           :people="people"
+          :assigned-person-ids="assignedPersonIds"
           :show-luggages="showLuggages"
           @add="addPerson"
           @edit="editPerson"

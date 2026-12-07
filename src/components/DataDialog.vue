@@ -37,7 +37,7 @@ async function copy() {
 function download() {
   const link = document.createElement('a')
   link.href = URL.createObjectURL(new Blob([props.payload], { type: 'application/json' }))
-  link.download = 'gift-center.json'
+  link.download = 'gift-planner.json'
   document.body.append(link)
   link.click()
   link.remove()
@@ -119,7 +119,7 @@ function download() {
             aria-label="JSON data to import"
             class="w-full resize-none rounded-lg border border-rose-200 bg-rose-50/50 p-3 font-mono text-xs leading-relaxed text-rose-950 outline-none transition placeholder:text-rose-300 focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
           ></textarea>
-          <p class="mt-2 text-xs text-rose-500">Paste exported Gift Center JSON. This replaces everything currently saved.</p>
+          <p class="mt-2 text-xs text-rose-500">Paste exported Gift Planner JSON. This replaces everything currently saved.</p>
           <p v-if="error" role="alert" class="mt-2 text-sm font-medium text-rose-700">{{ error }}</p>
           <div class="mt-4 flex justify-end gap-2">
             <button

@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 
 const props = defineProps({
   person: { type: Object, required: true },
+  inLuggage: { type: Boolean, default: false },
 })
 const emit = defineEmits(['edit', 'assign', 'remove'])
 
@@ -47,9 +48,16 @@ function onDrop(event) {
 <template>
   <article
     draggable="true"
-    title="Drag onto a luggage"
-    class="rounded-xl border bg-white p-4 shadow-sm transition"
-    :class="[over ? 'border-rose-500 bg-rose-50 ring-2 ring-rose-300' : 'border-rose-100 hover:border-rose-300', dragging ? 'opacity-40' : '']"
+    :title="inLuggage ? 'This person is in a luggage' : 'Drag onto a luggage'"
+    class="rounded-xl border p-4 shadow-sm transition"
+    :class="[
+      over
+        ? 'border-rose-500 bg-rose-50 ring-2 ring-rose-300'
+        : inLuggage
+          ? 'border-rose-200 bg-rose-100/70 hover:border-rose-300'
+          : 'border-rose-100 bg-white hover:border-rose-300',
+      dragging ? 'opacity-40' : '',
+    ]"
     @dragstart="onDragStart"
     @dragend="dragging = false"
     @dragenter.prevent="onDragEnter"

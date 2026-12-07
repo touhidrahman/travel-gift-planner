@@ -6,6 +6,7 @@ import { sortPeople } from '../gifts.js'
 
 const props = defineProps({
   people: { type: Array, required: true },
+  assignedPersonIds: { type: Array, default: () => [] },
   showLuggages: { type: Boolean, default: false },
 })
 const emit = defineEmits(['add', 'edit', 'assign', 'remove'])
@@ -15,7 +16,7 @@ const peopleFilter = ref('all')
 
 const personFilters = [
   { value: 'all', label: 'All' },
-  { value: 'assigned', label: 'Assigned' },
+  { value: 'assigned', label: 'Gift Assigned' },
   { value: 'unassigned', label: 'Unassigned' },
 ]
 
@@ -51,7 +52,7 @@ const visiblePeople = computed(() => {
           </button>
         </div>
         <div class="flex items-center gap-2">
-          <label for="person-sort" class="text-xs font-medium text-rose-500">Sort by</label>
+          <!-- <label for="person-sort" class="text-xs font-medium text-rose-500">Sort by</label> -->
           <select
             id="person-sort"
             v-model="personSort"
@@ -76,6 +77,7 @@ const visiblePeople = computed(() => {
         v-for="person in visiblePeople"
         :key="person.id"
         :person="person"
+        :in-luggage="assignedPersonIds.includes(person.id)"
         @edit="emit('edit', person)"
         @assign="emit('assign', person.id, $event)"
         @remove="emit('remove', person.id, $event)"
