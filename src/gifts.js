@@ -266,3 +266,12 @@ export function sortPeople(people, sort) {
     return (primary || a.name.localeCompare(b.name)) * factor
   })
 }
+
+export function sortLuggages(luggages, sort) {
+  const [key, direction] = sort.split('-')
+  const factor = direction === 'desc' ? -1 : 1
+  return [...luggages].sort((a, b) => {
+    const primary = key === 'capacity' ? a.capacity - b.capacity : a.name.localeCompare(b.name)
+    return (primary || a.name.localeCompare(b.name)) * factor
+  })
+}

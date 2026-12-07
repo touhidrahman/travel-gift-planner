@@ -16,8 +16,8 @@ defineEmits(['reset', 'import', 'export'])
         </svg>
       </div>
       <div class="min-w-0 flex-1">
-        <h1 class="text-xl font-extrabold tracking-tight sm:text-2xl">Gift Planner</h1>
-        <p class="text-sm text-rose-100">Plan gifts for loved ones and logistics for flight or travel</p>
+        <h1 class="text-xl font-extrabold tracking-tight sm:text-2xl">Travel Gift Planner</h1>
+        <p class="text-sm text-rose-100">Plan gift logistics for loved ones when flying or traveling</p>
       </div>
       <div class="ml-auto flex items-center gap-2">
         <button

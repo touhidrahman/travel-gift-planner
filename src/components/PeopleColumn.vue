@@ -26,6 +26,8 @@ const visiblePeople = computed(() => {
   if (peopleFilter.value === 'unassigned') return sortedPeople.value.filter((p) => p.assignments.length === 0)
   return sortedPeople.value
 })
+const assignedCount = computed(() => props.people.filter((p) => p.assignments.length > 0).length)
+const unassignedCount = computed(() => props.people.filter((p) => p.assignments.length === 0).length)
 </script>
 
 <template>
@@ -49,6 +51,12 @@ const visiblePeople = computed(() => {
             @click="peopleFilter = option.value"
           >
             {{ option.label }}
+            <span
+              v-if="option.value !== 'all'"
+              class="ml-1 rounded-full bg-rose-200/80 px-1.5 py-0.5 text-[10px] font-bold text-rose-700"
+            >
+              {{ option.value === 'assigned' ? assignedCount : unassignedCount }}
+            </span>
           </button>
         </div>
         <div class="flex items-center gap-2">

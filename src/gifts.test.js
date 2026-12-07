@@ -9,6 +9,7 @@ import {
   parseGiftCenter,
   removeGift,
   sortGifts,
+  sortLuggages,
   sortPeople,
   unassignGift,
   unassignPersonFromLuggage,
@@ -193,6 +194,18 @@ test('sorts people by name or assigned gift count', () => {
   assert.deepEqual(sortPeople(people, 'name-asc').map((p) => p.id), ['p2', 'p3', 'p1'])
   assert.deepEqual(sortPeople(people, 'count-desc').map((p) => p.id), ['p1', 'p3', 'p2'])
   assert.deepEqual(sortPeople(people, 'count-asc').map((p) => p.id), ['p2', 'p3', 'p1'])
+})
+
+test('sorts luggages by name or capacity', () => {
+  const luggages = [
+    { id: 'l1', name: 'Checked', capacity: 23 },
+    { id: 'l2', name: 'Carry-on', capacity: 7 },
+    { id: 'l3', name: 'Backpack', capacity: 12 },
+  ]
+
+  assert.deepEqual(sortLuggages(luggages, 'name-asc').map((l) => l.id), ['l3', 'l2', 'l1'])
+  assert.deepEqual(sortLuggages(luggages, 'capacity-desc').map((l) => l.id), ['l1', 'l3', 'l2'])
+  assert.deepEqual(sortLuggages(luggages, 'capacity-asc').map((l) => l.id), ['l2', 'l3', 'l1'])
 })
 
 test('imports luggages that reference existing people', () => {
