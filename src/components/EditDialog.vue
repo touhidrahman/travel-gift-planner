@@ -35,11 +35,16 @@ function submit() {
       error.value = 'Quantity must be a whole number of at least 1.'
       return
     }
+    const weight = Number(form.weight)
+    if (!Number.isFinite(weight) || weight < 0) {
+      error.value = 'Weight must be a number in kg (0 or more).'
+      return
+    }
     emit('save', {
       ...form,
       name,
       quantity,
-      weight: form.weight.trim(),
+      weight,
       note: form.note.trim(),
     })
     return
@@ -107,13 +112,14 @@ function submit() {
                 />
               </div>
               <div>
-                <label for="gift-weight" class="mb-1 block text-sm font-medium text-rose-900">Weight</label>
+                <label for="gift-weight" class="mb-1 block text-sm font-medium text-rose-900">Weight (kg)</label>
                 <input
                   id="gift-weight"
-                  v-model="form.weight"
-                  type="text"
-                  maxlength="40"
-                  placeholder="e.g. 500 g"
+                  v-model.number="form.weight"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="e.g. 0.5"
                   class="w-full rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm text-rose-950 outline-none transition placeholder:text-rose-300 focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
                 />
               </div>

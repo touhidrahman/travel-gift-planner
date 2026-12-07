@@ -10,6 +10,17 @@ function asString(value) {
   return typeof value === 'string' ? value : ''
 }
 
+// Weights are stored as kg numbers; old text values like "400 g" are upgraded here.
+function weightInKg(value) {
+  if (value === undefined || value === null || value === '') return 0
+  if (typeof value === 'number') return Number.isFinite(value) && value >= 0 ? value : null
+  if (typeof value !== 'string') return null
+  const match = value.trim().match(/^(\d+(?:\.\d+)?)\s*(kg|g)?$/i)
+  if (!match) return null
+  const amount = Number(match[1])
+  return match[2]?.toLowerCase() === 'g' ? amount / 1000 : amount
+}
+
 // Validate pasted JSON before it replaces the saved state, since broken data would break the app.
 export function parseGiftCenter(raw) {
   let data
@@ -38,11 +49,13 @@ export function parseGiftCenter(raw) {
     }
     if (giftIds.has(gift.id)) return { error: 'Gift ids must be unique.' }
     giftIds.add(gift.id)
+    const weight = weightInKg(gift.weight)
+    if (weight === null) return { error: 'Weights must be numbers in kilograms.' }
     gifts.push({
       id: gift.id,
       name: gift.name,
       quantity: gift.quantity,
-      weight: asString(gift.weight),
+      weight,
       note: asString(gift.note),
     })
   }
@@ -76,11 +89,13 @@ export function parseGiftCenter(raw) {
       }
       if (assignmentIds.has(assignment.id)) return { error: 'Assignment ids must be unique within a person.' }
       assignmentIds.add(assignment.id)
+      const weight = weightInKg(assignment.weight)
+      if (weight === null) return { error: 'Weights must be numbers in kilograms.' }
       assignments.push({
         id: assignment.id,
         giftId: assignment.giftId,
         name: assignment.name,
-        weight: asString(assignment.weight),
+        weight,
         note: asString(assignment.note),
       })
     }

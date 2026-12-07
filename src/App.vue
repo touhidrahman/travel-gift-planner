@@ -11,10 +11,10 @@ const STORAGE_KEY = 'gift-center-v1'
 function seedState() {
   return {
     gifts: [
-      { id: uid(), name: 'Chocolate Box', quantity: 3, weight: '400 g', note: 'Belgian dark chocolate' },
-      { id: uid(), name: 'Rose Bouquet', quantity: 2, weight: '1 kg', note: 'Deep pink roses' },
-      { id: uid(), name: 'Scented Candle', quantity: 1, weight: '250 g', note: 'Vanilla' },
-      { id: uid(), name: 'Wine Bottle', quantity: 2, weight: '750 ml', note: '' },
+      { id: uid(), name: 'Chocolate Box', quantity: 3, weight: 0.4, note: 'Belgian dark chocolate' },
+      { id: uid(), name: 'Rose Bouquet', quantity: 2, weight: 1, note: 'Deep pink roses' },
+      { id: uid(), name: 'Scented Candle', quantity: 1, weight: 0.25, note: 'Vanilla' },
+      { id: uid(), name: 'Wine Bottle', quantity: 2, weight: 0.75, note: '' },
     ],
     people: [
       { id: uid(), name: 'Alice', assignments: [] },
@@ -26,10 +26,13 @@ function seedState() {
 
 function loadState() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
-    if (Array.isArray(saved?.gifts) && Array.isArray(saved?.people)) return saved
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (raw) {
+      const result = parseGiftCenter(raw)
+      if (result.data) return result.data
+    }
   } catch {
-    // Corrupted storage falls back to fresh seed data.
+    // Unreadable storage falls back to fresh seed data.
   }
   return seedState()
 }
@@ -71,7 +74,7 @@ watch(
 )
 
 function addGift() {
-  editing.value = { kind: 'gift', id: null, name: '', quantity: 1, weight: '', note: '' }
+  editing.value = { kind: 'gift', id: null, name: '', quantity: 1, weight: 0, note: '' }
 }
 
 function editGift(gift) {

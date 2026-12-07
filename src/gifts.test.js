@@ -4,7 +4,7 @@ import { assignGift, parseGiftCenter, sortGifts, sortPeople, unassignGift } from
 
 function makeState() {
   return {
-    gifts: [{ id: 'g1', name: 'Chocolate', quantity: 3, weight: '400 g', note: 'Dark' }],
+    gifts: [{ id: 'g1', name: 'Chocolate', quantity: 3, weight: 0.4, note: 'Dark' }],
     people: [{ id: 'p1', name: 'Alice', assignments: [] }],
   }
 }
@@ -41,7 +41,7 @@ test('unassigning recreates a gift card that had disappeared', () => {
   assert.equal(state.gifts.length, 1)
   assert.deepEqual(
     { name: state.gifts[0].name, quantity: state.gifts[0].quantity, weight: state.gifts[0].weight },
-    { name: 'Chocolate', quantity: 1, weight: '400 g' },
+    { name: 'Chocolate', quantity: 1, weight: 0.4 },
   )
 })
 
@@ -69,14 +69,24 @@ test('imports valid data and fills in optional text fields', () => {
   )
 
   assert.equal(result.error, undefined)
-  assert.deepEqual(result.data.gifts[0], { id: 'g1', name: 'Mug', quantity: 2, weight: '', note: '' })
+  assert.deepEqual(result.data.gifts[0], { id: 'g1', name: 'Mug', quantity: 2, weight: 0, note: '' })
   assert.deepEqual(result.data.people[0].assignments[0], {
     id: 'a1',
     giftId: 'g2',
     name: 'Tea',
-    weight: '',
+    weight: 0,
     note: '',
   })
+})
+
+test('upgrades old text weights to kilograms on import', () => {
+  const result = parseGiftCenter(
+    JSON.stringify({
+      gifts: [{ id: 'g1', name: 'Mug', quantity: 1, weight: '400 g' }],
+      people: [],
+    }),
+  )
+  assert.equal(result.data.gifts[0].weight, 0.4)
 })
 
 test('rejects malformed imports', () => {
@@ -85,6 +95,12 @@ test('rejects malformed imports', () => {
   assert.match(
     parseGiftCenter(JSON.stringify({ gifts: [{ id: 'g1', name: 'Mug', quantity: 0 }], people: [] })).error,
     /whole-number quantity/,
+  )
+  assert.match(
+    parseGiftCenter(
+      JSON.stringify({ gifts: [{ id: 'g1', name: 'Mug', quantity: 1, weight: 'heavy' }], people: [] }),
+    ).error,
+    /Weights must be numbers/,
   )
   assert.match(
     parseGiftCenter(

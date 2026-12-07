@@ -18,7 +18,7 @@ function onDragStart(event) {
 <template>
   <article
     draggable="true"
-    title="Drag onto a person"
+    :title="gift.note || null"
     class="group relative cursor-grab rounded-xl border border-rose-100 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-md active:cursor-grabbing"
     :class="dragging ? 'opacity-40' : ''"
     @dragstart="onDragStart"
@@ -42,10 +42,11 @@ function onDragStart(event) {
     </button>
 
     <h3 class="truncate pr-7 text-sm font-semibold text-rose-950">{{ gift.name }}</h3>
-    <p class="mt-2">
+    <p class="mt-2 flex items-center gap-2">
       <span class="inline-flex items-center rounded-full bg-rose-600 px-2 py-0.5 text-xs font-semibold text-white">
         ×{{ gift.quantity }}
       </span>
+      <span v-if="gift.weight > 0" class="truncate text-xs text-rose-400">{{ gift.weight }} kg</span>
     </p>
   </article>
 </template>
