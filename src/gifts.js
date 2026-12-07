@@ -43,9 +43,9 @@ export function parseGiftCenter(raw) {
       !gift.id ||
       typeof gift.name !== 'string' ||
       !Number.isInteger(gift.quantity) ||
-      gift.quantity < 1
+      gift.quantity < 0
     ) {
-      return { error: 'Every gift needs a unique id, a name, and a whole-number quantity of at least 1.' }
+      return { error: 'Every gift needs a unique id, a name, and a whole-number quantity of at least 0.' }
     }
     if (giftIds.has(gift.id)) return { error: 'Gift ids must be unique.' }
     giftIds.add(gift.id)
@@ -103,6 +103,21 @@ export function parseGiftCenter(raw) {
     people.push({ id: person.id, name: person.name, assignments })
   }
 
+  // Older saves dropped fully assigned gifts; recreate their cards at 0 for the Assigned tab.
+  for (const person of people) {
+    for (const assignment of person.assignments) {
+      if (giftIds.has(assignment.giftId)) continue
+      giftIds.add(assignment.giftId)
+      gifts.push({
+        id: assignment.giftId,
+        name: assignment.name,
+        quantity: 0,
+        weight: assignment.weight,
+        note: assignment.note,
+      })
+    }
+  }
+
   if (data.luggages !== undefined && !Array.isArray(data.luggages)) {
     return { error: 'The "luggages" field must be an array.' }
   }
@@ -138,13 +153,12 @@ export function parseGiftCenter(raw) {
   return { data: { gifts, people, luggages } }
 }
 
-// Move one unit of a gift to a person. The gift card disappears when its last unit leaves.
+// Move one unit of a gift to a person. Fully assigned gifts stay at 0 for the Assigned tab.
 export function assignGift({ gifts, people }, personId, giftId) {
   const person = people.find((p) => p.id === personId)
-  const giftIndex = gifts.findIndex((g) => g.id === giftId)
-  if (!person || giftIndex === -1) return
+  const gift = gifts.find((g) => g.id === giftId)
+  if (!person || !gift || gift.quantity < 1) return
 
-  const gift = gifts[giftIndex]
   person.assignments.push({
     id: uid(),
     giftId: gift.id,
@@ -153,7 +167,6 @@ export function assignGift({ gifts, people }, personId, giftId) {
     note: gift.note,
   })
   gift.quantity -= 1
-  if (gift.quantity < 1) gifts.splice(giftIndex, 1)
 }
 
 // Take a gift back from a person and return that unit to the gift list.

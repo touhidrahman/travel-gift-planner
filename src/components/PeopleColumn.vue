@@ -16,7 +16,7 @@ const peopleFilter = ref('all')
 
 const personFilters = [
   { value: 'all', label: 'All' },
-  { value: 'assigned', label: 'Gift Assigned' },
+  { value: 'assigned', label: 'Assigned' },
   { value: 'unassigned', label: 'Unassigned' },
 ]
 
@@ -52,7 +52,7 @@ const visiblePeople = computed(() => {
           </button>
         </div>
         <div class="flex items-center gap-2">
-          <!-- <label for="person-sort" class="text-xs font-medium text-rose-500">Sort by</label> -->
+           <label for="person-sort" class="text-xs font-medium text-rose-500">Sort by</label>
           <select
             id="person-sort"
             v-model="personSort"

@@ -29,12 +29,21 @@ test('assigning decrements quantity and adds a gift pill', () => {
   assert.equal(state.people[0].assignments[0].name, 'Chocolate')
 })
 
-test('assigning the last unit removes the gift card', () => {
+test('assigning the last unit keeps the gift card at zero for the assigned tab', () => {
   const state = makeState()
   state.gifts[0].quantity = 1
   assignGift(state, 'p1', 'g1')
-  assert.equal(state.gifts.length, 0)
+  assert.equal(state.gifts.length, 1)
+  assert.equal(state.gifts[0].quantity, 0)
   assert.equal(state.people[0].assignments.length, 1)
+})
+
+test('assigning a fully assigned gift does nothing', () => {
+  const state = makeState()
+  state.gifts[0].quantity = 0
+  assignGift(state, 'p1', 'g1')
+  assert.equal(state.people[0].assignments.length, 0)
+  assert.equal(state.gifts[0].quantity, 0)
 })
 
 test('unassigning returns a unit to the existing gift card', () => {
@@ -45,10 +54,21 @@ test('unassigning returns a unit to the existing gift card', () => {
   assert.equal(state.people[0].assignments.length, 0)
 })
 
-test('unassigning recreates a gift card that had disappeared', () => {
+test('unassigning the last unit makes the gift available again', () => {
   const state = makeState()
   state.gifts[0].quantity = 1
   assignGift(state, 'p1', 'g1')
+  unassignGift(state, 'p1', state.people[0].assignments[0].id)
+  assert.equal(state.gifts.length, 1)
+  assert.equal(state.gifts[0].quantity, 1)
+  assert.equal(state.people[0].assignments.length, 0)
+})
+
+test('unassigning recreates a missing gift card', () => {
+  const state = makeState()
+  state.gifts[0].quantity = 1
+  assignGift(state, 'p1', 'g1')
+  state.gifts.length = 0
   unassignGift(state, 'p1', state.people[0].assignments[0].id)
   assert.equal(state.gifts.length, 1)
   assert.deepEqual(
@@ -102,11 +122,31 @@ test('upgrades old text weights to kilograms on import', () => {
   assert.equal(result.data.gifts[0].weight, 0.4)
 })
 
+test('upgrades old saves with fully assigned gifts', () => {
+  const result = parseGiftCenter(
+    JSON.stringify({
+      gifts: [],
+      people: [
+        {
+          id: 'p1',
+          name: 'Alice',
+          assignments: [
+            { id: 'a1', giftId: 'g1', name: 'Mug', weight: 1, note: 'Red' },
+            { id: 'a2', giftId: 'g1', name: 'Mug', weight: 1, note: 'Red' },
+          ],
+        },
+      ],
+    }),
+  )
+
+  assert.deepEqual(result.data.gifts, [{ id: 'g1', name: 'Mug', quantity: 0, weight: 1, note: 'Red' }])
+})
+
 test('rejects malformed imports', () => {
   assert.equal(parseGiftCenter('{nope').error, 'That is not valid JSON.')
   assert.match(parseGiftCenter('{"gifts": []}').error, /"gifts" and "people"/)
   assert.match(
-    parseGiftCenter(JSON.stringify({ gifts: [{ id: 'g1', name: 'Mug', quantity: 0 }], people: [] })).error,
+    parseGiftCenter(JSON.stringify({ gifts: [{ id: 'g1', name: 'Mug', quantity: -1 }], people: [] })).error,
     /whole-number quantity/,
   )
   assert.match(
