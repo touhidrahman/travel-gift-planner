@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { assignGift, parseGiftCenter, unassignGift } from './gifts.js'
+import { assignGift, parseGiftCenter, sortGifts, sortPeople, unassignGift } from './gifts.js'
 
 function makeState() {
   return {
@@ -98,4 +98,30 @@ test('rejects malformed imports', () => {
     ).error,
     /Gift ids must be unique/,
   )
+})
+
+test('sorts gifts by name or quantity without mutating the list', () => {
+  const gifts = [
+    { id: 'g1', name: 'Zebra', quantity: 5 },
+    { id: 'g2', name: 'Apple', quantity: 1 },
+    { id: 'g3', name: 'Mango', quantity: 3 },
+  ]
+
+  assert.deepEqual(sortGifts(gifts, 'name-asc').map((g) => g.id), ['g2', 'g3', 'g1'])
+  assert.deepEqual(sortGifts(gifts, 'name-desc').map((g) => g.id), ['g1', 'g3', 'g2'])
+  assert.deepEqual(sortGifts(gifts, 'quantity-desc').map((g) => g.id), ['g1', 'g3', 'g2'])
+  assert.deepEqual(sortGifts(gifts, 'quantity-asc').map((g) => g.id), ['g2', 'g3', 'g1'])
+  assert.deepEqual(gifts.map((g) => g.id), ['g1', 'g2', 'g3'])
+})
+
+test('sorts people by name or assigned gift count', () => {
+  const people = [
+    { id: 'p1', name: 'Zoe', assignments: [{}, {}] },
+    { id: 'p2', name: 'Amy', assignments: [] },
+    { id: 'p3', name: 'Mia', assignments: [{}] },
+  ]
+
+  assert.deepEqual(sortPeople(people, 'name-asc').map((p) => p.id), ['p2', 'p3', 'p1'])
+  assert.deepEqual(sortPeople(people, 'count-desc').map((p) => p.id), ['p1', 'p3', 'p2'])
+  assert.deepEqual(sortPeople(people, 'count-asc').map((p) => p.id), ['p2', 'p3', 'p1'])
 })

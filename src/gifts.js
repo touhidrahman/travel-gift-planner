@@ -131,3 +131,21 @@ export function unassignGift({ gifts, people }, personId, assignmentId) {
     })
   }
 }
+
+export function sortGifts(gifts, sort) {
+  const [key, direction] = sort.split('-')
+  const factor = direction === 'desc' ? -1 : 1
+  return [...gifts].sort((a, b) => {
+    const primary = key === 'quantity' ? a.quantity - b.quantity : a.name.localeCompare(b.name)
+    return (primary || a.name.localeCompare(b.name)) * factor
+  })
+}
+
+export function sortPeople(people, sort) {
+  const [key, direction] = sort.split('-')
+  const factor = direction === 'desc' ? -1 : 1
+  return [...people].sort((a, b) => {
+    const primary = key === 'count' ? a.assignments.length - b.assignments.length : a.name.localeCompare(b.name)
+    return (primary || a.name.localeCompare(b.name)) * factor
+  })
+}

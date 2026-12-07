@@ -4,7 +4,7 @@ import GiftCard from './components/GiftCard.vue'
 import PersonCard from './components/PersonCard.vue'
 import EditDialog from './components/EditDialog.vue'
 import DataDialog from './components/DataDialog.vue'
-import { assignGift, parseGiftCenter, uid, unassignGift } from './gifts.js'
+import { assignGift, parseGiftCenter, sortGifts, sortPeople, uid, unassignGift } from './gifts.js'
 
 const STORAGE_KEY = 'gift-center-v1'
 
@@ -39,8 +39,12 @@ const gifts = ref(initial.gifts)
 const people = ref(initial.people)
 const editing = ref(null)
 const dataDialog = ref(null)
+const giftSort = ref('name-asc')
+const personSort = ref('name-asc')
 
 const exportPayload = computed(() => JSON.stringify({ gifts: gifts.value, people: people.value }, null, 2))
+const sortedGifts = computed(() => sortGifts(gifts.value, giftSort.value))
+const sortedPeople = computed(() => sortPeople(people.value, personSort.value))
 
 watch(
   [gifts, people],
@@ -184,9 +188,23 @@ function importData(raw) {
             </button>
           </div>
 
+          <div class="flex items-center justify-between gap-2 border-b border-rose-100 bg-rose-50/40 px-4 py-2">
+            <label for="gift-sort" class="text-xs font-medium text-rose-500">Sort by</label>
+            <select
+              id="gift-sort"
+              v-model="giftSort"
+              class="cursor-pointer rounded-md border border-rose-200 bg-white px-2 py-1 text-xs font-medium text-rose-700 outline-none transition focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
+            >
+              <option value="name-asc">Name (A–Z)</option>
+              <option value="name-desc">Name (Z–A)</option>
+              <option value="quantity-desc">Quantity (high–low)</option>
+              <option value="quantity-asc">Quantity (low–high)</option>
+            </select>
+          </div>
+
           <div class="min-h-48 p-4" @dblclick.self="addGift">
             <div v-if="gifts.length" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" @dblclick.self="addGift">
-              <GiftCard v-for="gift in gifts" :key="gift.id" :gift="gift" @edit="editGift(gift)" />
+              <GiftCard v-for="gift in sortedGifts" :key="gift.id" :gift="gift" @edit="editGift(gift)" />
             </div>
             <p v-else class="pointer-events-none py-12 text-center text-sm text-rose-400">
               No gifts yet. Double-click here or use “Add gift”.
@@ -214,10 +232,24 @@ function importData(raw) {
             </button>
           </div>
 
+          <div class="flex items-center justify-between gap-2 border-b border-rose-100 bg-rose-50/40 px-4 py-2">
+            <label for="person-sort" class="text-xs font-medium text-rose-500">Sort by</label>
+            <select
+              id="person-sort"
+              v-model="personSort"
+              class="cursor-pointer rounded-md border border-rose-200 bg-white px-2 py-1 text-xs font-medium text-rose-700 outline-none transition focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
+            >
+              <option value="name-asc">Name (A–Z)</option>
+              <option value="name-desc">Name (Z–A)</option>
+              <option value="count-desc">Assigned gifts (high–low)</option>
+              <option value="count-asc">Assigned gifts (low–high)</option>
+            </select>
+          </div>
+
           <div class="min-h-48 p-4" @dblclick.self="addPerson">
             <div v-if="people.length" class="grid gap-3 sm:grid-cols-2" @dblclick.self="addPerson">
               <PersonCard
-                v-for="person in people"
+                v-for="person in sortedPeople"
                 :key="person.id"
                 :person="person"
                 @edit="editPerson(person)"
