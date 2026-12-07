@@ -6,7 +6,6 @@ import { sortGifts } from '../gifts.js'
 
 const props = defineProps({
   gifts: { type: Array, required: true },
-  showLuggages: { type: Boolean, default: false },
 })
 const emit = defineEmits(['add', 'edit', 'remove'])
 
@@ -79,8 +78,7 @@ const assignedCount = computed(() => props.gifts.filter((gift) => gift.quantity 
 
     <div
       v-if="visibleGifts.length"
-      class="grid gap-3"
-      :class="showLuggages ? '2xl:grid-cols-2' : 'sm:grid-cols-2 xl:grid-cols-3'"
+      class="grid gap-3 sm:grid-cols-2"
       @dblclick.self="emit('add')"
     >
       <GiftCard

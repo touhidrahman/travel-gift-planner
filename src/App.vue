@@ -115,7 +115,6 @@ function importData(raw) {
       <div class="grid items-start gap-6" :class="showLuggages ? 'lg:grid-cols-3' : 'lg:grid-cols-2'">
         <GiftsColumn
           :gifts="gifts"
-          :show-luggages="showLuggages"
           @add="addGift"
           @edit="editGift"
           @remove="removeGift"
