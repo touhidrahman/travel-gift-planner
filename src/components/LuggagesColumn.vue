@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import LuggageCard from './LuggageCard.vue'
 import ColumnPanel from './ColumnPanel.vue'
 import SearchInput from './SearchInput.vue'
-import { sortLuggages, luggagesWithGift } from '../gifts.js'
+import { sortLuggages, luggagesWithGift, matchesName } from '../gifts.js'
 
 const props = defineProps({
   luggages: { type: Array, required: true },
@@ -14,15 +14,29 @@ const emit = defineEmits(['add', 'assign', 'remove', 'delete'])
 
 const luggageSort = ref('name-asc')
 const searchOpen = ref(false)
+const personSearch = ref('')
 const search = ref('')
+const personQuery = computed(() => personSearch.value.trim().toLowerCase())
 const query = computed(() => search.value.trim().toLowerCase())
 
 const sortedLuggages = computed(() => sortLuggages(props.luggages, luggageSort.value))
-const visibleLuggages = computed(() => luggagesWithGift(sortedLuggages.value, props.people, search.value))
+const visibleLuggages = computed(() => {
+  let list = luggagesWithGift(sortedLuggages.value, props.people, search.value)
+  if (!personQuery.value) return list
+  return list.filter((luggage) =>
+    luggage.personIds.some((personId) => {
+      const person = props.people.find((p) => p.id === personId)
+      return person && matchesName(person.name, personSearch.value)
+    }),
+  )
+})
 
 function toggleSearch() {
   searchOpen.value = !searchOpen.value
-  if (!searchOpen.value) search.value = ''
+  if (!searchOpen.value) {
+    personSearch.value = ''
+    search.value = ''
+  }
 }
 </script>
 
@@ -51,8 +65,9 @@ function toggleSearch() {
         </select>
       </div>
 
-      <div v-if="searchOpen" class="border-b border-rose-100 bg-rose-50/40 px-4 py-2">
-        <SearchInput v-model="search" label="Search luggages by gift" placeholder="Gift name" autofocus />
+      <div v-if="searchOpen" class="grid grid-cols-2 gap-2 border-b border-rose-100 bg-rose-50/40 px-4 py-2">
+        <SearchInput v-model="personSearch" label="Search luggages by person" placeholder="Person name" autofocus />
+        <SearchInput v-model="search" label="Search luggages by gift" placeholder="Gift name" />
       </div>
     </template>
 
@@ -69,7 +84,7 @@ function toggleSearch() {
       />
     </div>
     <p v-else class="pointer-events-none py-12 text-center text-sm text-rose-400">
-      {{ query ? 'No luggages contain that gift.' : 'No luggages yet. Double-click here or use “Add luggage”.' }}
+      {{ query || personQuery ? 'No luggages match your search.' : 'No luggages yet. Double-click here or use “Add luggage”.' }}
     </p>
   </ColumnPanel>
 </template>
