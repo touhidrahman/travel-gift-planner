@@ -15,7 +15,8 @@ pnpm build
 
 `wrangler.toml` deploys the built `dist` folder as Cloudflare Workers static
 assets. This is what `wrangler deploy` uses, including Cloudflare's Git
-integration. `public/_redirects` provides an SPA fallback to `index.html`.
+integration. SPA routing is handled by the `not_found_handling` setting in
+`wrangler.toml`, so no `_redirects` file is needed.
 
 ### Git integration
 
