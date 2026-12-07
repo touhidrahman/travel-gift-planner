@@ -27,6 +27,7 @@ function seedState() {
       { id: uid(), name: 'Charlie', assignments: [] },
     ],
     luggages: [],
+    unit: 'kg',
   }
 }
 
@@ -48,14 +49,15 @@ export function useGiftCenter() {
   const gifts = ref(initial.gifts)
   const people = ref(initial.people)
   const luggages = ref(initial.luggages)
+  const unit = ref(initial.unit ?? 'kg')
 
   watch(
-    [gifts, people, luggages],
+    [gifts, people, luggages, unit],
     () => {
       try {
         localStorage.setItem(
           STORAGE_KEY,
-          JSON.stringify({ gifts: gifts.value, people: people.value, luggages: luggages.value }),
+          JSON.stringify({ gifts: gifts.value, people: people.value, luggages: luggages.value, unit: unit.value }),
         )
       } catch {
         // Storage can be unavailable (private mode / quota); the app still works in memory.
@@ -65,7 +67,11 @@ export function useGiftCenter() {
   )
 
   const exportPayload = computed(() =>
-    JSON.stringify({ gifts: gifts.value, people: people.value, luggages: luggages.value }, null, 2),
+    JSON.stringify(
+      { gifts: gifts.value, people: people.value, luggages: luggages.value, unit: unit.value },
+      null,
+      2,
+    ),
   )
 
   function saveItem(form) {
@@ -125,6 +131,7 @@ export function useGiftCenter() {
     gifts.value = result.data.gifts
     people.value = result.data.people
     luggages.value = result.data.luggages
+    unit.value = result.data.unit
     return ''
   }
 
@@ -132,6 +139,7 @@ export function useGiftCenter() {
     gifts,
     people,
     luggages,
+    unit,
     exportPayload,
     saveItem,
     dropGift,

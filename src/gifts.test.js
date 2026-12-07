@@ -143,6 +143,17 @@ test('upgrades old saves with fully assigned gifts', () => {
   assert.deepEqual(result.data.gifts, [{ id: 'g1', name: 'Mug', quantity: 0, weight: 1, note: 'Red' }])
 })
 
+test('imports the display unit and defaults to kg', () => {
+  const lbs = parseGiftCenter(JSON.stringify({ gifts: [], people: [], unit: 'LBS' }))
+  assert.equal(lbs.data.unit, 'lbs')
+
+  const missing = parseGiftCenter(JSON.stringify({ gifts: [], people: [] }))
+  assert.equal(missing.data.unit, 'kg')
+
+  const invalid = parseGiftCenter(JSON.stringify({ gifts: [], people: [], unit: 'stone' }))
+  assert.match(invalid.error, /Unit must be/)
+})
+
 test('rejects malformed imports', () => {
   assert.equal(parseGiftCenter('{nope').error, 'That is not valid JSON.')
   assert.match(parseGiftCenter('{"gifts": []}').error, /"gifts" and "people"/)

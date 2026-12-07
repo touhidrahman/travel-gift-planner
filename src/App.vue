@@ -14,6 +14,7 @@ const {
   gifts,
   people,
   luggages,
+  unit,
   exportPayload,
   saveItem,
   dropGift,
@@ -28,7 +29,6 @@ const {
 } = useGiftCenter()
 
 const showLuggages = ref(false)
-const unit = ref('kg')
 const editing = ref(null)
 const dataDialog = ref(null)
 

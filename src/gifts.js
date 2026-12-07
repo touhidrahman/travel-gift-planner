@@ -34,6 +34,17 @@ export function parseGiftCenter(raw) {
     return { error: 'Expected a JSON object with "gifts" and "people" arrays.' }
   }
 
+  const rawUnit = data.unit
+  const unit =
+    rawUnit === undefined || rawUnit === null || rawUnit === ''
+      ? 'kg'
+      : typeof rawUnit === 'string'
+        ? rawUnit.toLowerCase()
+        : null
+  if (unit !== 'kg' && unit !== 'lbs') {
+    return { error: 'Unit must be "kg" or "lbs".' }
+  }
+
   const gifts = []
   const giftIds = new Set()
   for (const gift of data.gifts) {
@@ -150,7 +161,7 @@ export function parseGiftCenter(raw) {
     luggages.push({ id: luggage.id, name: luggage.name, capacity: luggage.capacity, personIds: ids })
   }
 
-  return { data: { gifts, people, luggages } }
+  return { data: { gifts, people, luggages, unit } }
 }
 
 // Move one unit of a gift to a person. Fully assigned gifts stay at 0 for the Assigned tab.
