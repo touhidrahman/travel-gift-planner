@@ -20,10 +20,16 @@ const visibleGifts = computed(() =>
 )
 const unassignedCount = computed(() => props.gifts.filter((gift) => gift.quantity > 0).length)
 const assignedCount = computed(() => props.gifts.filter((gift) => gift.quantity === 0).length)
+const totalWeight = computed(() => props.gifts.reduce((sum, gift) => sum + gift.weight * gift.quantity, 0))
+const totalWeightLabel = computed(() => Number(totalWeight.value.toFixed(2)))
 </script>
 
 <template>
   <ColumnPanel title="Gifts" :count="gifts.length" add-label="Add gift" @add="emit('add')">
+    <template #meta>
+      <span class="whitespace-nowrap text-xs font-medium text-rose-400">{{ totalWeightLabel }} kg</span>
+    </template>
+
     <template #toolbar>
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rose-100 bg-rose-50/40 px-4 py-2">
         <div

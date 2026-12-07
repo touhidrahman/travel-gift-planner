@@ -71,7 +71,9 @@ function submit() {
         />
       </div>
       <div>
-        <label for="gift-weight" class="mb-1 block text-sm font-medium text-rose-900">Weight (kg)</label>
+        <label for="gift-weight" class="mb-1 block text-sm font-medium text-rose-900">
+          Weight (kg) <span class="font-normal text-rose-400">/ea</span>
+        </label>
         <input
           id="gift-weight"
           v-model.number="form.weight"

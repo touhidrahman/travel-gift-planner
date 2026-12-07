@@ -13,6 +13,7 @@ defineEmits(['add'])
       <div class="flex items-center gap-2">
         <h2 class="text-sm font-bold uppercase tracking-wider text-rose-700">{{ title }}</h2>
         <span class="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-700">{{ count }}</span>
+        <slot name="meta" />
       </div>
       <button
         type="button"

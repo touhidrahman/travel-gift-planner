@@ -33,6 +33,13 @@ const dataDialog = ref(null)
 
 const assignedPersonIds = computed(() => luggages.value.flatMap((luggage) => luggage.personIds))
 
+const shortcuts = [
+  { key: 'G', label: 'Create gift' },
+  { key: 'P', label: 'Create person' },
+  { key: 'H', label: 'Toggle luggage column' },
+  { key: 'L', label: 'Create luggage' },
+]
+
 function addGift() {
   editing.value = { kind: 'gift', id: null, name: '', quantity: 1, weight: 0, note: '' }
 }
@@ -138,7 +145,18 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
     <main class="mx-auto max-w-7xl px-4 pt-6 pb-20 sm:px-6">
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p class="text-sm text-rose-500">Drag gifts onto people. Double-click any card to edit it.</p>
+        <div class="min-w-0">
+          <p class="text-sm text-rose-500">Drag gifts onto people. Double-click any card to edit it.</p>
+          <p class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-rose-400">
+            <span class="font-medium">Shortcuts:</span>
+            <span v-for="shortcut in shortcuts" :key="shortcut.key">
+              <kbd class="rounded border border-rose-200 bg-white px-1 font-sans text-[10px] font-semibold text-rose-600">
+                {{ shortcut.key }}
+              </kbd>
+              {{ shortcut.label }}
+            </span>
+          </p>
+        </div>
         <button
           type="button"
           class="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-white px-4 py-2 text-sm font-semibold text-rose-700 shadow-sm transition hover:border-rose-300 hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
