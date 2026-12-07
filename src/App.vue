@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppHeader from './components/AppHeader.vue'
 import GiftsColumn from './components/GiftsColumn.vue'
 import PeopleColumn from './components/PeopleColumn.vue'
@@ -94,6 +94,42 @@ function importData(raw) {
   }
   dataDialog.value = null
 }
+
+function onKeydown(event) {
+  if (editing.value || dataDialog.value) return
+  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
+
+  const target = event.target
+  if (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+  ) {
+    return
+  }
+
+  switch (event.key.toLowerCase()) {
+    case 'g':
+      addGift()
+      break
+    case 'p':
+      addPerson()
+      break
+    case 'h':
+      showLuggages.value = !showLuggages.value
+      break
+    case 'l':
+      showLuggages.value = true
+      addLuggage()
+      break
+    default:
+      return
+  }
+
+  event.preventDefault()
+}
+
+onMounted(() => window.addEventListener('keydown', onKeydown))
+onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 </script>
 
 <template>
