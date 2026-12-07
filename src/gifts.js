@@ -205,6 +205,26 @@ export function removeGift({ gifts, people }, giftId) {
   }
 }
 
+// Delete a person, return their gifts to the list, and take them out of any luggage.
+export function deletePerson({ gifts, people, luggages }, personId) {
+  const person = people.find((p) => p.id === personId)
+  if (!person) return
+
+  for (const assignment of [...person.assignments]) {
+    unassignGift({ gifts, people }, personId, assignment.id)
+  }
+
+  people.splice(people.indexOf(person), 1)
+  for (const luggage of luggages) {
+    luggage.personIds = luggage.personIds.filter((id) => id !== personId)
+  }
+}
+
+export function deleteLuggage(luggages, luggageId) {
+  const index = luggages.findIndex((l) => l.id === luggageId)
+  if (index !== -1) luggages.splice(index, 1)
+}
+
 export function personGiftWeight(person) {
   return person.assignments.reduce((sum, assignment) => sum + assignment.weight, 0)
 }

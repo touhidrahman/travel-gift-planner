@@ -9,7 +9,7 @@ const props = defineProps({
   assignedPersonIds: { type: Array, default: () => [] },
   showLuggages: { type: Boolean, default: false },
 })
-const emit = defineEmits(['add', 'edit', 'assign', 'remove'])
+const emit = defineEmits(['add', 'edit', 'assign', 'remove', 'delete'])
 
 const personSort = ref('name-asc')
 const peopleFilter = ref('all')
@@ -81,6 +81,7 @@ const visiblePeople = computed(() => {
         @edit="emit('edit', person)"
         @assign="emit('assign', person.id, $event)"
         @remove="emit('remove', person.id, $event)"
+        @delete="emit('delete', person.id)"
       />
     </div>
     <p v-else-if="people.length" class="pointer-events-none py-12 text-center text-sm text-rose-400">

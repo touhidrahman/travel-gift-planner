@@ -21,6 +21,8 @@ const {
   dropPersonOnLuggage,
   removePersonFromLuggage,
   deleteGift,
+  deletePerson,
+  deleteLuggage,
   clearAll,
   importState,
 } = useGiftCenter()
@@ -59,6 +61,16 @@ function save(form) {
 function removeGift(giftId) {
   if (!confirm('Remove this gift? Any units assigned to people will be removed too.')) return
   deleteGift(giftId)
+}
+
+function removePerson(personId) {
+  if (!confirm('Delete this person? Their assigned gifts will return to the gift list.')) return
+  deletePerson(personId)
+}
+
+function removeLuggage(luggageId) {
+  if (!confirm('Delete this luggage? People and gifts will stay as they are.')) return
+  deleteLuggage(luggageId)
 }
 
 function resetData() {
@@ -116,6 +128,7 @@ function importData(raw) {
           @edit="editPerson"
           @assign="dropGift"
           @remove="restoreGift"
+          @delete="removePerson"
         />
         <LuggagesColumn
           v-if="showLuggages"
@@ -124,6 +137,7 @@ function importData(raw) {
           @add="addLuggage"
           @assign="dropPersonOnLuggage"
           @remove="removePersonFromLuggage"
+          @delete="removeLuggage"
         />
       </div>
     </main>

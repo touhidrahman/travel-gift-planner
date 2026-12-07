@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {
   assignGift,
   assignPersonToLuggage,
+  deleteLuggage,
+  deletePerson,
   luggageWeight,
   parseGiftCenter,
   removeGift,
@@ -242,4 +244,43 @@ test('removing a gift also clears its assigned units from people', () => {
   assert.deepEqual(state.people[0].assignments.map((a) => a.id), ['a2'])
   assert.equal(state.people[1].assignments.length, 0)
   assert.ok(Math.abs(luggageWeight(state.luggages[0], state.people) - 0.2) < 1e-9)
+})
+
+test('deleting a person returns their gifts and removes them from luggages', () => {
+  const state = {
+    gifts: [{ id: 'g1', name: 'Mug', quantity: 1, weight: 1, note: '' }],
+    people: [
+      {
+        id: 'p1',
+        name: 'Alice',
+        assignments: [
+          { id: 'a1', giftId: 'g1', name: 'Mug', weight: 1, note: '' },
+          { id: 'a2', giftId: 'g2', name: 'Tea', weight: 0.2, note: 'Green' },
+        ],
+      },
+      { id: 'p2', name: 'Bob', assignments: [] },
+    ],
+    luggages: [{ id: 'l1', name: 'Carry-on', capacity: 5, personIds: ['p1', 'p2'] }],
+  }
+
+  deletePerson(state, 'p1')
+
+  assert.deepEqual(state.people.map((p) => p.id), ['p2'])
+  assert.deepEqual(state.luggages[0].personIds, ['p2'])
+  assert.equal(state.gifts.find((g) => g.id === 'g1').quantity, 2)
+  assert.deepEqual(
+    { quantity: state.gifts.find((g) => g.id === 'g2').quantity, note: state.gifts.find((g) => g.id === 'g2').note },
+    { quantity: 1, note: 'Green' },
+  )
+})
+
+test('deleting a luggage leaves people and gifts untouched', () => {
+  const luggages = [
+    { id: 'l1', name: 'Carry-on', capacity: 5, personIds: ['p1'] },
+    { id: 'l2', name: 'Checked', capacity: 20, personIds: ['p2'] },
+  ]
+
+  deleteLuggage(luggages, 'l1')
+
+  assert.deepEqual(luggages.map((l) => l.id), ['l2'])
 })

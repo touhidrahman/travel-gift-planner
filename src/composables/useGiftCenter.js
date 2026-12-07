@@ -2,6 +2,8 @@ import { computed, ref, watch } from 'vue'
 import {
   assignGift,
   assignPersonToLuggage,
+  deleteLuggage as deleteLuggageState,
+  deletePerson as deletePersonState,
   parseGiftCenter,
   removeGift,
   uid,
@@ -103,6 +105,14 @@ export function useGiftCenter() {
     removeGift({ gifts: gifts.value, people: people.value }, giftId)
   }
 
+  function deletePerson(personId) {
+    deletePersonState({ gifts: gifts.value, people: people.value, luggages: luggages.value }, personId)
+  }
+
+  function deleteLuggage(luggageId) {
+    deleteLuggageState(luggages.value, luggageId)
+  }
+
   function clearAll() {
     gifts.value = []
     people.value = []
@@ -129,6 +139,8 @@ export function useGiftCenter() {
     dropPersonOnLuggage,
     removePersonFromLuggage,
     deleteGift,
+    deletePerson,
+    deleteLuggage,
     clearAll,
     importState,
   }
