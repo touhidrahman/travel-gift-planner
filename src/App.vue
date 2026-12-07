@@ -1,9 +1,10 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import GiftCard from './components/GiftCard.vue'
 import PersonCard from './components/PersonCard.vue'
 import EditDialog from './components/EditDialog.vue'
-import { assignGift, uid, unassignGift } from './gifts.js'
+import DataDialog from './components/DataDialog.vue'
+import { assignGift, parseGiftCenter, uid, unassignGift } from './gifts.js'
 
 const STORAGE_KEY = 'gift-center-v1'
 
@@ -37,6 +38,9 @@ const initial = loadState()
 const gifts = ref(initial.gifts)
 const people = ref(initial.people)
 const editing = ref(null)
+const dataDialog = ref(null)
+
+const exportPayload = computed(() => JSON.stringify({ gifts: gifts.value, people: people.value }, null, 2))
 
 watch(
   [gifts, people],
@@ -87,12 +91,37 @@ function dropGiftOnPerson(personId, giftId) {
 function removeGiftFromPerson(personId, assignmentId) {
   unassignGift({ gifts: gifts.value, people: people.value }, personId, assignmentId)
 }
+
+function resetData() {
+  if (!confirm('Reset all gifts and people? This cannot be undone.')) return
+  gifts.value = []
+  people.value = []
+}
+
+function openExport() {
+  dataDialog.value = { mode: 'export', payload: exportPayload.value, error: '' }
+}
+
+function openImport() {
+  dataDialog.value = { mode: 'import', payload: '', error: '' }
+}
+
+function importData(raw) {
+  const result = parseGiftCenter(raw)
+  if (result.error) {
+    dataDialog.value.error = result.error
+    return
+  }
+  gifts.value = result.data.gifts
+  people.value = result.data.people
+  dataDialog.value = null
+}
 </script>
 
 <template>
   <div class="min-h-screen bg-rose-50 text-rose-950">
     <header class="bg-gradient-to-br from-rose-600 via-rose-700 to-pink-800 text-white shadow-sm">
-      <div class="mx-auto flex max-w-7xl items-center gap-4 px-4 py-7 sm:px-6">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-4 py-7 sm:px-6">
         <div class="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/25">
           <svg viewBox="0 0 24 24" fill="currentColor" class="size-6" aria-hidden="true">
             <path
@@ -103,9 +132,32 @@ function removeGiftFromPerson(personId, assignmentId) {
             />
           </svg>
         </div>
-        <div class="min-w-0">
+        <div class="min-w-0 flex-1">
           <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">Gift Center</h1>
           <p class="text-sm text-rose-100">Drag gifts onto people. Double-click any card to edit it.</p>
+        </div>
+        <div class="ml-auto flex items-center gap-2">
+          <button
+            type="button"
+            class="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-inset ring-white/30 transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white"
+            @click="resetData"
+          >
+            Reset
+          </button>
+          <button
+            type="button"
+            class="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-inset ring-white/30 transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white"
+            @click="openImport"
+          >
+            Import
+          </button>
+          <button
+            type="button"
+            class="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-inset ring-white/30 transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white"
+            @click="openExport"
+          >
+            Export
+          </button>
         </div>
       </div>
     </header>
@@ -182,5 +234,13 @@ function removeGiftFromPerson(personId, assignmentId) {
     </main>
 
     <EditDialog v-if="editing" :item="editing" @save="save" @close="editing = null" />
+    <DataDialog
+      v-if="dataDialog"
+      :mode="dataDialog.mode"
+      :payload="dataDialog.payload"
+      :error="dataDialog.error"
+      @submit="importData"
+      @close="dataDialog = null"
+    />
   </div>
 </template>

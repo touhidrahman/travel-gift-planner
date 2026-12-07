@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { assignGift, unassignGift } from './gifts.js'
+import { assignGift, parseGiftCenter, unassignGift } from './gifts.js'
 
 function makeState() {
   return {
@@ -52,4 +52,50 @@ test('unknown drops are ignored', () => {
   unassignGift(state, 'p1', 'missing')
   assert.equal(state.gifts[0].quantity, 3)
   assert.equal(state.people[0].assignments.length, 0)
+})
+
+test('imports valid data and fills in optional text fields', () => {
+  const result = parseGiftCenter(
+    JSON.stringify({
+      gifts: [{ id: 'g1', name: 'Mug', quantity: 2 }],
+      people: [
+        {
+          id: 'p1',
+          name: 'Alice',
+          assignments: [{ id: 'a1', giftId: 'g2', name: 'Tea' }],
+        },
+      ],
+    }),
+  )
+
+  assert.equal(result.error, undefined)
+  assert.deepEqual(result.data.gifts[0], { id: 'g1', name: 'Mug', quantity: 2, weight: '', note: '' })
+  assert.deepEqual(result.data.people[0].assignments[0], {
+    id: 'a1',
+    giftId: 'g2',
+    name: 'Tea',
+    weight: '',
+    note: '',
+  })
+})
+
+test('rejects malformed imports', () => {
+  assert.equal(parseGiftCenter('{nope').error, 'That is not valid JSON.')
+  assert.match(parseGiftCenter('{"gifts": []}').error, /"gifts" and "people"/)
+  assert.match(
+    parseGiftCenter(JSON.stringify({ gifts: [{ id: 'g1', name: 'Mug', quantity: 0 }], people: [] })).error,
+    /whole-number quantity/,
+  )
+  assert.match(
+    parseGiftCenter(
+      JSON.stringify({
+        gifts: [
+          { id: 'g1', name: 'Mug', quantity: 1 },
+          { id: 'g1', name: 'Cup', quantity: 1 },
+        ],
+        people: [],
+      }),
+    ).error,
+    /Gift ids must be unique/,
+  )
 })

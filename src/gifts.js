@@ -2,6 +2,95 @@ export function uid() {
   return crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
 }
 
+function isRecord(value) {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function asString(value) {
+  return typeof value === 'string' ? value : ''
+}
+
+// Validate pasted JSON before it replaces the saved state, since broken data would break the app.
+export function parseGiftCenter(raw) {
+  let data
+  try {
+    data = JSON.parse(raw)
+  } catch {
+    return { error: 'That is not valid JSON.' }
+  }
+
+  if (!isRecord(data) || !Array.isArray(data.gifts) || !Array.isArray(data.people)) {
+    return { error: 'Expected a JSON object with "gifts" and "people" arrays.' }
+  }
+
+  const gifts = []
+  const giftIds = new Set()
+  for (const gift of data.gifts) {
+    if (
+      !isRecord(gift) ||
+      typeof gift.id !== 'string' ||
+      !gift.id ||
+      typeof gift.name !== 'string' ||
+      !Number.isInteger(gift.quantity) ||
+      gift.quantity < 1
+    ) {
+      return { error: 'Every gift needs a unique id, a name, and a whole-number quantity of at least 1.' }
+    }
+    if (giftIds.has(gift.id)) return { error: 'Gift ids must be unique.' }
+    giftIds.add(gift.id)
+    gifts.push({
+      id: gift.id,
+      name: gift.name,
+      quantity: gift.quantity,
+      weight: asString(gift.weight),
+      note: asString(gift.note),
+    })
+  }
+
+  const people = []
+  const personIds = new Set()
+  for (const person of data.people) {
+    if (
+      !isRecord(person) ||
+      typeof person.id !== 'string' ||
+      !person.id ||
+      typeof person.name !== 'string' ||
+      !Array.isArray(person.assignments)
+    ) {
+      return { error: 'Every person needs a unique id, a name, and an assignments array.' }
+    }
+    if (personIds.has(person.id)) return { error: 'Person ids must be unique.' }
+    personIds.add(person.id)
+
+    const assignments = []
+    const assignmentIds = new Set()
+    for (const assignment of person.assignments) {
+      if (
+        !isRecord(assignment) ||
+        typeof assignment.id !== 'string' ||
+        !assignment.id ||
+        typeof assignment.giftId !== 'string' ||
+        typeof assignment.name !== 'string'
+      ) {
+        return { error: 'Every assignment needs an id, a giftId, and a name.' }
+      }
+      if (assignmentIds.has(assignment.id)) return { error: 'Assignment ids must be unique within a person.' }
+      assignmentIds.add(assignment.id)
+      assignments.push({
+        id: assignment.id,
+        giftId: assignment.giftId,
+        name: assignment.name,
+        weight: asString(assignment.weight),
+        note: asString(assignment.note),
+      })
+    }
+
+    people.push({ id: person.id, name: person.name, assignments })
+  }
+
+  return { data: { gifts, people } }
+}
+
 // Move one unit of a gift to a person. The gift card disappears when its last unit leaves.
 export function assignGift({ gifts, people }, personId, giftId) {
   const person = people.find((p) => p.id === personId)
