@@ -2,7 +2,8 @@
 import { computed, ref } from 'vue'
 import LuggageCard from './LuggageCard.vue'
 import ColumnPanel from './ColumnPanel.vue'
-import { sortLuggages } from '../gifts.js'
+import SearchInput from './SearchInput.vue'
+import { sortLuggages, luggagesWithGift } from '../gifts.js'
 
 const props = defineProps({
   luggages: { type: Array, required: true },
@@ -12,11 +13,29 @@ const props = defineProps({
 const emit = defineEmits(['add', 'assign', 'remove', 'delete'])
 
 const luggageSort = ref('name-asc')
+const searchOpen = ref(false)
+const search = ref('')
+const query = computed(() => search.value.trim().toLowerCase())
+
 const sortedLuggages = computed(() => sortLuggages(props.luggages, luggageSort.value))
+const visibleLuggages = computed(() => luggagesWithGift(sortedLuggages.value, props.people, search.value))
+
+function toggleSearch() {
+  searchOpen.value = !searchOpen.value
+  if (!searchOpen.value) search.value = ''
+}
 </script>
 
 <template>
-  <ColumnPanel title="Luggages" :count="luggages.length" add-label="Add luggage" @add="emit('add')">
+  <ColumnPanel
+    title="Luggages"
+    :count="luggages.length"
+    add-label="Add luggage"
+    searchable
+    :search-open="searchOpen"
+    @add="emit('add')"
+    @toggle-search="toggleSearch"
+  >
     <template #toolbar>
       <div class="flex items-center justify-end gap-2 border-b border-rose-100 bg-rose-50/40 px-4 py-2">
         <label for="luggage-sort" class="text-xs font-medium text-rose-500">Sort by</label>
@@ -31,11 +50,15 @@ const sortedLuggages = computed(() => sortLuggages(props.luggages, luggageSort.v
           <option value="capacity-asc">Capacity (low–high)</option>
         </select>
       </div>
+
+      <div v-if="searchOpen" class="border-b border-rose-100 bg-rose-50/40 px-4 py-2">
+        <SearchInput v-model="search" label="Search luggages by gift" placeholder="Gift name" autofocus />
+      </div>
     </template>
 
-    <div v-if="luggages.length" class="grid gap-3" @dblclick.self="emit('add')">
+    <div v-if="visibleLuggages.length" class="grid gap-3" @dblclick.self="emit('add')">
       <LuggageCard
-        v-for="luggage in sortedLuggages"
+        v-for="luggage in visibleLuggages"
         :key="luggage.id"
         :luggage="luggage"
         :people="people"
@@ -46,7 +69,7 @@ const sortedLuggages = computed(() => sortLuggages(props.luggages, luggageSort.v
       />
     </div>
     <p v-else class="pointer-events-none py-12 text-center text-sm text-rose-400">
-      No luggages yet. Double-click here or use “Add luggage”.
+      {{ query ? 'No luggages contain that gift.' : 'No luggages yet. Double-click here or use “Add luggage”.' }}
     </p>
   </ColumnPanel>
 </template>

@@ -7,6 +7,8 @@ import {
   deletePerson,
   hasDuplicateName,
   luggageWeight,
+  luggagesWithGift,
+  matchesName,
   parseGiftCenter,
   removeGift,
   sortGifts,
@@ -359,4 +361,25 @@ test('detects duplicate names ignoring case and surrounding spaces', () => {
   assert.equal(hasDuplicateName('  chocolate box ', items), true)
   assert.equal(hasDuplicateName('Wine Bottle', items), false)
   assert.equal(hasDuplicateName('Chocolate Box', items, 'a'), false)
+})
+
+test('matches names case-insensitively and ignores surrounding spaces', () => {
+  assert.equal(matchesName('Chocolate Box', '  CHOCO '), true)
+  assert.equal(matchesName('Chocolate Box', 'rose'), false)
+  assert.equal(matchesName('Chocolate Box', '   '), true)
+})
+
+test('narrows luggages to those containing a matching gift', () => {
+  const people = [
+    { id: 'p1', name: 'Alice', assignments: [{ id: 'a1', giftId: 'g1', name: 'Chocolate Box' }] },
+    { id: 'p2', name: 'Bob', assignments: [{ id: 'a2', giftId: 'g2', name: 'Rose Bouquet' }] },
+  ]
+  const luggages = [
+    { id: 'l1', name: 'Carry-on', capacity: 10, personIds: ['p1'] },
+    { id: 'l2', name: 'Checked', capacity: 23, personIds: ['p2'] },
+  ]
+
+  assert.deepEqual(luggagesWithGift(luggages, people, 'choco').map((l) => l.id), ['l1'])
+  assert.deepEqual(luggagesWithGift(luggages, people, 'zzz'), [])
+  assert.deepEqual(luggagesWithGift(luggages, people, '  ').map((l) => l.id), ['l1', 'l2'])
 })

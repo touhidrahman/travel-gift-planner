@@ -265,6 +265,22 @@ export function luggageWeight(luggage, people) {
   }, 0)
 }
 
+// Basic search: case-insensitive contains, ignoring surrounding spaces.
+export function matchesName(text, query) {
+  return text.toLowerCase().includes(query.trim().toLowerCase())
+}
+
+// Luggages are searchable by the names of gifts assigned to their members.
+export function luggagesWithGift(luggages, people, query) {
+  if (!query.trim()) return luggages
+  return luggages.filter((luggage) =>
+    luggage.personIds.some((personId) => {
+      const person = people.find((p) => p.id === personId)
+      return person?.assignments.some((assignment) => matchesName(assignment.name, query))
+    }),
+  )
+}
+
 export function sortGifts(gifts, sort) {
   const [key, direction] = sort.split('-')
   const factor = direction === 'desc' ? -1 : 1

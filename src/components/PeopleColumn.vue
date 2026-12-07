@@ -2,7 +2,8 @@
 import { computed, ref } from 'vue'
 import PersonCard from './PersonCard.vue'
 import ColumnPanel from './ColumnPanel.vue'
-import { sortPeople } from '../gifts.js'
+import SearchInput from './SearchInput.vue'
+import { sortPeople, matchesName } from '../gifts.js'
 
 const props = defineProps({
   people: { type: Array, required: true },
@@ -13,6 +14,11 @@ const emit = defineEmits(['add', 'edit', 'assign', 'remove', 'delete'])
 
 const personSort = ref('name-asc')
 const peopleFilter = ref('all')
+const searchOpen = ref(false)
+const personSearch = ref('')
+const giftSearch = ref('')
+const personQuery = computed(() => personSearch.value.trim().toLowerCase())
+const giftQuery = computed(() => giftSearch.value.trim().toLowerCase())
 
 const personFilters = [
   { value: 'all', label: 'All' },
@@ -22,16 +28,37 @@ const personFilters = [
 
 const sortedPeople = computed(() => sortPeople(props.people, personSort.value))
 const visiblePeople = computed(() => {
-  if (peopleFilter.value === 'assigned') return sortedPeople.value.filter((p) => p.assignments.length > 0)
-  if (peopleFilter.value === 'unassigned') return sortedPeople.value.filter((p) => p.assignments.length === 0)
-  return sortedPeople.value
+  let list = sortedPeople.value
+  if (peopleFilter.value === 'assigned') list = list.filter((p) => p.assignments.length > 0)
+  if (peopleFilter.value === 'unassigned') list = list.filter((p) => p.assignments.length === 0)
+  if (personQuery.value) list = list.filter((p) => matchesName(p.name, personSearch.value))
+  if (giftQuery.value) {
+    list = list.filter((p) => p.assignments.some((a) => matchesName(a.name, giftSearch.value)))
+  }
+  return list
 })
 const assignedCount = computed(() => props.people.filter((p) => p.assignments.length > 0).length)
 const unassignedCount = computed(() => props.people.filter((p) => p.assignments.length === 0).length)
+
+function toggleSearch() {
+  searchOpen.value = !searchOpen.value
+  if (!searchOpen.value) {
+    personSearch.value = ''
+    giftSearch.value = ''
+  }
+}
 </script>
 
 <template>
-  <ColumnPanel title="People" :count="people.length" add-label="Add person" @add="emit('add')">
+  <ColumnPanel
+    title="People"
+    :count="people.length"
+    add-label="Add person"
+    searchable
+    :search-open="searchOpen"
+    @add="emit('add')"
+    @toggle-search="toggleSearch"
+  >
     <template #toolbar>
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rose-100 bg-rose-50/40 px-4 py-2">
         <div
@@ -73,6 +100,11 @@ const unassignedCount = computed(() => props.people.filter((p) => p.assignments.
           </select>
         </div>
       </div>
+
+      <div v-if="searchOpen" class="grid grid-cols-2 gap-2 border-b border-rose-100 bg-rose-50/40 px-4 py-2">
+        <SearchInput v-model="personSearch" label="Search people" placeholder="Person name" autofocus />
+        <SearchInput v-model="giftSearch" label="Search people by gift" placeholder="Gift name" />
+      </div>
     </template>
 
     <div
@@ -93,7 +125,13 @@ const unassignedCount = computed(() => props.people.filter((p) => p.assignments.
       />
     </div>
     <p v-else-if="people.length" class="pointer-events-none py-12 text-center text-sm text-rose-400">
-      {{ peopleFilter === 'assigned' ? 'No one has a gift assigned yet.' : 'Everyone already has a gift assigned.' }}
+      {{
+        personQuery || giftQuery
+          ? 'No people match your search.'
+          : peopleFilter === 'assigned'
+            ? 'No one has a gift assigned yet.'
+            : 'Everyone already has a gift assigned.'
+      }}
     </p>
     <p v-else class="pointer-events-none py-12 text-center text-sm text-rose-400">
       No people yet. Double-click here or use “Add person”.

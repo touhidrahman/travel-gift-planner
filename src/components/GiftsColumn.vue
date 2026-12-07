@@ -2,7 +2,8 @@
 import { computed, ref } from 'vue'
 import GiftCard from './GiftCard.vue'
 import ColumnPanel from './ColumnPanel.vue'
-import { sortGifts } from '../gifts.js'
+import SearchInput from './SearchInput.vue'
+import { sortGifts, matchesName } from '../gifts.js'
 
 const props = defineProps({
   gifts: { type: Array, required: true },
@@ -12,21 +13,39 @@ const emit = defineEmits(['add', 'edit', 'remove'])
 
 const giftSort = ref('name-asc')
 const giftFilter = ref('unassigned')
+const searchOpen = ref(false)
+const search = ref('')
+const query = computed(() => search.value.trim().toLowerCase())
 
 const sortedGifts = computed(() => sortGifts(props.gifts, giftSort.value))
 const unassignedGifts = computed(() => sortedGifts.value.filter((gift) => gift.quantity > 0))
 const assignedGifts = computed(() => sortedGifts.value.filter((gift) => gift.quantity === 0))
-const visibleGifts = computed(() =>
-  giftFilter.value === 'assigned' ? assignedGifts.value : unassignedGifts.value,
-)
+const visibleGifts = computed(() => {
+  const base = giftFilter.value === 'assigned' ? assignedGifts.value : unassignedGifts.value
+  if (!query.value) return base
+  return base.filter((gift) => matchesName(gift.name, search.value))
+})
 const unassignedCount = computed(() => props.gifts.filter((gift) => gift.quantity > 0).length)
 const assignedCount = computed(() => props.gifts.filter((gift) => gift.quantity === 0).length)
 const totalWeight = computed(() => props.gifts.reduce((sum, gift) => sum + gift.weight * gift.quantity, 0))
 const totalWeightLabel = computed(() => Number(totalWeight.value.toFixed(2)))
+
+function toggleSearch() {
+  searchOpen.value = !searchOpen.value
+  if (!searchOpen.value) search.value = ''
+}
 </script>
 
 <template>
-  <ColumnPanel title="Gifts" :count="gifts.length" add-label="Add gift" @add="emit('add')">
+  <ColumnPanel
+    title="Gifts"
+    :count="gifts.length"
+    add-label="Add gift"
+    searchable
+    :search-open="searchOpen"
+    @add="emit('add')"
+    @toggle-search="toggleSearch"
+  >
     <template #meta>
       <span class="whitespace-nowrap text-xs font-medium text-rose-400">{{ totalWeightLabel }} {{ unit }}</span>
     </template>
@@ -81,6 +100,10 @@ const totalWeightLabel = computed(() => Number(totalWeight.value.toFixed(2)))
           </select>
         </div>
       </div>
+
+      <div v-if="searchOpen" class="border-b border-rose-100 bg-rose-50/40 px-4 py-2">
+        <SearchInput v-model="search" label="Search gifts" placeholder="Search gift names" autofocus />
+      </div>
     </template>
 
     <div
@@ -98,7 +121,13 @@ const totalWeightLabel = computed(() => Number(totalWeight.value.toFixed(2)))
       />
     </div>
     <p v-else-if="gifts.length" class="pointer-events-none py-12 text-center text-sm text-rose-400">
-      {{ giftFilter === 'assigned' ? 'No gifts are fully assigned yet.' : 'Every gift is fully assigned.' }}
+      {{
+        query
+          ? 'No gifts match your search.'
+          : giftFilter === 'assigned'
+            ? 'No gifts are fully assigned yet.'
+            : 'Every gift is fully assigned.'
+      }}
     </p>
     <p v-else class="pointer-events-none py-12 text-center text-sm text-rose-400">
       No gifts yet. Double-click here or use “Add gift”.

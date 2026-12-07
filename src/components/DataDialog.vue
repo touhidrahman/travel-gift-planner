@@ -11,6 +11,7 @@ const emit = defineEmits(['close', 'submit'])
 const text = ref('')
 const copied = ref(false)
 const exportArea = ref(null)
+const fileInput = ref(null)
 let copyTimer
 
 function onKeydown(event) {
@@ -42,6 +43,13 @@ function download() {
   link.click()
   link.remove()
   URL.revokeObjectURL(link.href)
+}
+
+async function upload(event) {
+  const file = event.target.files?.[0]
+  event.target.value = ''
+  if (!file) return
+  emit('submit', await file.text())
 }
 </script>
 
@@ -121,7 +129,14 @@ function download() {
           ></textarea>
           <p class="mt-2 text-xs text-rose-500">Paste exported Gift Planner JSON. This replaces everything currently saved.</p>
           <p v-if="error" role="alert" class="mt-2 text-sm font-medium text-rose-700">{{ error }}</p>
-          <div class="mt-4 flex justify-end gap-2">
+          <div class="mt-4 flex items-center justify-end gap-2">
+            <button
+              type="button"
+              class="mr-auto rounded-lg bg-rose-100 px-4 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
+              @click="fileInput.click()"
+            >
+              Upload JSON
+            </button>
             <button
               type="button"
               class="rounded-lg px-4 py-2 text-sm font-medium text-rose-700 transition hover:bg-rose-50"
@@ -136,6 +151,14 @@ function download() {
               Import
             </button>
           </div>
+          <input
+            ref="fileInput"
+            type="file"
+            accept=".json,application/json"
+            class="hidden"
+            aria-label="Upload a JSON file"
+            @change="upload"
+          />
         </form>
       </div>
     </div>
