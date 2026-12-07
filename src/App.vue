@@ -103,6 +103,10 @@ function importData(raw) {
   dataDialog.value = null
 }
 
+function printPage() {
+  window.print()
+}
+
 function onKeydown(event) {
   if (editing.value || dataDialog.value) return
   if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
@@ -142,12 +146,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 <template>
   <div class="min-h-screen bg-rose-50 text-rose-950">
-    <AppHeader @reset="resetData" @import="openImport" @export="openExport" />
+    <AppHeader @reset="resetData" @import="openImport" @export="openExport" @print="printPage" />
 
     <main class="mx-auto max-w-7xl px-4 pt-6 pb-20 sm:px-6">
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div class="min-w-0">
-          <p class="text-sm text-rose-500">Drag gifts onto people. Double-click any card to edit it.</p>
+          <p class="text-sm text-rose-500">Add your gift inventory and people first. Then drag gifts onto people. Double-click any card to edit it.</p>
           <p class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-rose-400">
             <span class="font-medium">Shortcuts:</span>
             <span v-for="shortcut in shortcuts" :key="shortcut.key">
@@ -228,7 +232,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     </main>
 
     <footer
-      class="fixed inset-x-0 bottom-0 z-20 border-t border-rose-100 bg-rose-50/95 py-3 text-center text-xs text-rose-400 backdrop-blur"
+      class="fixed inset-x-0 bottom-0 z-20 border-t border-rose-100 bg-rose-50/95 py-3 text-center text-xs text-rose-400 backdrop-blur print:static print:border-0"
     >
       Developed with <span aria-hidden="true">❤️</span> by
       <a

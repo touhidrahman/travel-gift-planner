@@ -1,5 +1,5 @@
 <script setup>
-defineEmits(['reset', 'import', 'export'])
+defineEmits(['reset', 'import', 'export', 'print'])
 </script>
 
 <template>
@@ -40,6 +40,13 @@ defineEmits(['reset', 'import', 'export'])
           @click="$emit('export')"
         >
           Export
+        </button>
+        <button
+          type="button"
+          class="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-inset ring-white/30 transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white"
+          @click="$emit('print')"
+        >
+          Print
         </button>
       </div>
     </div>

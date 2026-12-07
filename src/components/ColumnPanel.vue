@@ -31,7 +31,10 @@ defineEmits(['add'])
 
     <slot name="toolbar" />
 
-    <div class="min-h-48 max-h-[60vh] overflow-y-auto overscroll-contain p-4" @dblclick.self="$emit('add')">
+    <div
+      class="min-h-48 max-h-[60vh] overflow-y-auto overscroll-contain p-4 print:max-h-none print:overflow-visible"
+      @dblclick.self="$emit('add')"
+    >
       <slot />
     </div>
   </section>
