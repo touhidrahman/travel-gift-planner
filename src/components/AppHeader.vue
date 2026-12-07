@@ -19,7 +19,7 @@ defineEmits(['reset', 'import', 'export', 'print'])
         <h1 class="text-xl font-extrabold tracking-tight sm:text-2xl">Travel Gift Planner</h1>
         <p class="text-sm text-rose-100">Plan gift logistics for loved ones when flying or traveling</p>
       </div>
-      <div class="ml-auto flex items-center gap-2">
+      <div class="ml-auto flex flex-wrap items-center gap-2 max-sm:w-full max-sm:justify-between">
         <button
           type="button"
           class="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-inset ring-white/30 transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white"
