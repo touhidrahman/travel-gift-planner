@@ -4,7 +4,9 @@ import AppHeader from './components/AppHeader.vue'
 import GiftsColumn from './components/GiftsColumn.vue'
 import PeopleColumn from './components/PeopleColumn.vue'
 import LuggagesColumn from './components/LuggagesColumn.vue'
-import EditDialog from './components/EditDialog.vue'
+import EditGift from './components/EditGift.vue'
+import EditPerson from './components/EditPerson.vue'
+import EditLuggage from './components/EditLuggage.vue'
 import DataDialog from './components/DataDialog.vue'
 import { useGiftCenter } from './composables/useGiftCenter.js'
 
@@ -111,7 +113,9 @@ function importData(raw) {
       </div>
     </main>
 
-    <EditDialog v-if="editing" :item="editing" @save="save" @close="editing = null" />
+    <EditGift v-if="editing?.kind === 'gift'" :item="editing" @save="save" @close="editing = null" />
+    <EditPerson v-else-if="editing?.kind === 'person'" :item="editing" @save="save" @close="editing = null" />
+    <EditLuggage v-else-if="editing?.kind === 'luggage'" :item="editing" @save="save" @close="editing = null" />
     <DataDialog
       v-if="dataDialog"
       :mode="dataDialog.mode"
