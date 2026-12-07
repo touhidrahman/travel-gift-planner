@@ -41,10 +41,22 @@ const editing = ref(null)
 const dataDialog = ref(null)
 const giftSort = ref('name-asc')
 const personSort = ref('name-asc')
+const peopleFilter = ref('all')
+
+const personFilters = [
+  { value: 'all', label: 'All' },
+  { value: 'assigned', label: 'Assigned' },
+  { value: 'unassigned', label: 'Unassigned' },
+]
 
 const exportPayload = computed(() => JSON.stringify({ gifts: gifts.value, people: people.value }, null, 2))
 const sortedGifts = computed(() => sortGifts(gifts.value, giftSort.value))
 const sortedPeople = computed(() => sortPeople(people.value, personSort.value))
+const visiblePeople = computed(() => {
+  if (peopleFilter.value === 'assigned') return sortedPeople.value.filter((p) => p.assignments.length > 0)
+  if (peopleFilter.value === 'unassigned') return sortedPeople.value.filter((p) => p.assignments.length === 0)
+  return sortedPeople.value
+})
 
 watch(
   [gifts, people],
@@ -232,24 +244,47 @@ function importData(raw) {
             </button>
           </div>
 
-          <div class="flex items-center justify-between gap-2 border-b border-rose-100 bg-rose-50/40 px-4 py-2">
-            <label for="person-sort" class="text-xs font-medium text-rose-500">Sort by</label>
-            <select
-              id="person-sort"
-              v-model="personSort"
-              class="cursor-pointer rounded-md border border-rose-200 bg-white px-2 py-1 text-xs font-medium text-rose-700 outline-none transition focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rose-100 bg-rose-50/40 px-4 py-2">
+            <div
+              class="inline-flex gap-0.5 rounded-lg bg-rose-100 p-0.5 text-xs font-semibold"
+              role="group"
+              aria-label="Filter people by assignment"
             >
-              <option value="name-asc">Name (A–Z)</option>
-              <option value="name-desc">Name (Z–A)</option>
-              <option value="count-desc">Assigned gifts (high–low)</option>
-              <option value="count-asc">Assigned gifts (low–high)</option>
-            </select>
+              <button
+                v-for="option in personFilters"
+                :key="option.value"
+                type="button"
+                class="rounded-md px-2.5 py-1 transition focus-visible:outline-2 focus-visible:outline-rose-500"
+                :class="
+                  peopleFilter === option.value
+                    ? 'bg-white text-rose-700 shadow-sm'
+                    : 'text-rose-500 hover:text-rose-700'
+                "
+                :aria-pressed="peopleFilter === option.value"
+                @click="peopleFilter = option.value"
+              >
+                {{ option.label }}
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="person-sort" class="text-xs font-medium text-rose-500">Sort by</label>
+              <select
+                id="person-sort"
+                v-model="personSort"
+                class="cursor-pointer rounded-md border border-rose-200 bg-white px-2 py-1 text-xs font-medium text-rose-700 outline-none transition focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
+              >
+                <option value="name-asc">Name (A–Z)</option>
+                <option value="name-desc">Name (Z–A)</option>
+                <option value="count-desc">Assigned gifts (high–low)</option>
+                <option value="count-asc">Assigned gifts (low–high)</option>
+              </select>
+            </div>
           </div>
 
           <div class="min-h-48 p-4" @dblclick.self="addPerson">
-            <div v-if="people.length" class="grid gap-3 sm:grid-cols-2" @dblclick.self="addPerson">
+            <div v-if="visiblePeople.length" class="grid gap-3 sm:grid-cols-2" @dblclick.self="addPerson">
               <PersonCard
-                v-for="person in sortedPeople"
+                v-for="person in visiblePeople"
                 :key="person.id"
                 :person="person"
                 @edit="editPerson(person)"
@@ -257,6 +292,13 @@ function importData(raw) {
                 @remove="removeGiftFromPerson(person.id, $event)"
               />
             </div>
+            <p v-else-if="people.length" class="pointer-events-none py-12 text-center text-sm text-rose-400">
+              {{
+                peopleFilter === 'assigned'
+                  ? 'No one has a gift assigned yet.'
+                  : 'Everyone already has a gift assigned.'
+              }}
+            </p>
             <p v-else class="pointer-events-none py-12 text-center text-sm text-rose-400">
               No people yet. Double-click here or use “Add person”.
             </p>
