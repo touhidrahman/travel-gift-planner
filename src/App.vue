@@ -176,9 +176,9 @@ function importData(raw) {
 <template>
   <div class="min-h-screen bg-rose-50 text-rose-950">
     <header class="bg-gradient-to-br from-rose-600 via-rose-700 to-pink-800 text-white shadow-sm">
-      <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-4 py-7 sm:px-6">
-        <div class="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/25">
-          <svg viewBox="0 0 24 24" fill="currentColor" class="size-6" aria-hidden="true">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-4 sm:px-6">
+        <div class="grid size-10 shrink-0 place-items-center rounded-xl bg-white/15 ring-1 ring-white/25">
+          <svg viewBox="0 0 24 24" fill="currentColor" class="size-5" aria-hidden="true">
             <path
               d="M9.375 3a1.875 1.875 0 0 0 0 3.75h1.875v1.5H5.25A1.75 1.75 0 0 0 3.5 10v2.25h6.94a2.25 2.25 0 0 1 4.12 0h6.94V10a1.75 1.75 0 0 0-1.75-1.75h-6V6.75h1.875a1.875 1.875 0 1 0 0-3.75 3.75 3.75 0 0 0-3 1.5 3.75 3.75 0 0 0-3-1.5Z"
             />
@@ -187,10 +187,7 @@ function importData(raw) {
             />
           </svg>
         </div>
-        <div class="min-w-0 flex-1">
-          <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">Gift Center</h1>
-          <p class="text-sm text-rose-100">Drag gifts onto people. Double-click any card to edit it.</p>
-        </div>
+        <h1 class="min-w-0 flex-1 text-xl font-extrabold tracking-tight sm:text-2xl">Gift Center</h1>
         <div class="ml-auto flex items-center gap-2">
           <button
             type="button"
@@ -218,7 +215,8 @@ function importData(raw) {
     </header>
 
     <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-      <div class="mb-4 flex justify-end">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-rose-500">Drag gifts onto people. Double-click any card to edit it.</p>
         <button
           type="button"
           class="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-white px-4 py-2 text-sm font-semibold text-rose-700 shadow-sm transition hover:border-rose-300 hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
@@ -248,12 +246,12 @@ function importData(raw) {
             </button>
           </div>
 
-          <div class="flex items-center justify-between gap-2 border-b border-rose-100 bg-rose-50/40 px-4 py-2">
+          <div class="flex items-center justify-end gap-2 border-b border-rose-100 bg-rose-50/40 px-4 py-2">
             <label for="gift-sort" class="text-xs font-medium text-rose-500">Sort by</label>
             <select
               id="gift-sort"
               v-model="giftSort"
-              class="cursor-pointer rounded-md border border-rose-200 bg-white px-2 py-1 text-xs font-medium text-rose-700 outline-none transition focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
+              class="w-40 cursor-pointer rounded-md border border-rose-200 bg-white px-2 py-1 text-xs font-medium text-rose-700 outline-none transition focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
             >
               <option value="name-asc">Name (A–Z)</option>
               <option value="name-desc">Name (Z–A)</option>
@@ -324,12 +322,12 @@ function importData(raw) {
               <select
                 id="person-sort"
                 v-model="personSort"
-                class="cursor-pointer rounded-md border border-rose-200 bg-white px-2 py-1 text-xs font-medium text-rose-700 outline-none transition focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
+                class="w-40 cursor-pointer rounded-md border border-rose-200 bg-white px-2 py-1 text-xs font-medium text-rose-700 outline-none transition focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
               >
                 <option value="name-asc">Name (A–Z)</option>
                 <option value="name-desc">Name (Z–A)</option>
-                <option value="count-desc">Assigned gifts (high–low)</option>
-                <option value="count-asc">Assigned gifts (low–high)</option>
+                <option value="count-desc">Assigned (high–low)</option>
+                <option value="count-asc">Assigned (low–high)</option>
               </select>
             </div>
           </div>
