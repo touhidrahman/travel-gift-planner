@@ -6,6 +6,11 @@ function isRecord(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+export function hasDuplicateName(name, items, currentId = null) {
+  const key = name.trim().toLowerCase()
+  return items.some((item) => item.id !== currentId && item.name.trim().toLowerCase() === key)
+}
+
 function asString(value) {
   return typeof value === 'string' ? value : ''
 }

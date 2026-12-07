@@ -245,14 +245,22 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       v-if="editing?.kind === 'gift'"
       :item="editing"
       :unit="unit"
+      :existing="gifts"
       @save="save"
       @close="editing = null"
     />
-    <EditPerson v-else-if="editing?.kind === 'person'" :item="editing" @save="save" @close="editing = null" />
+    <EditPerson
+      v-else-if="editing?.kind === 'person'"
+      :item="editing"
+      :existing="people"
+      @save="save"
+      @close="editing = null"
+    />
     <EditLuggage
       v-else-if="editing?.kind === 'luggage'"
       :item="editing"
       :unit="unit"
+      :existing="luggages"
       @save="save"
       @close="editing = null"
     />

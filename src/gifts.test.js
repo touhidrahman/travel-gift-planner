@@ -5,6 +5,7 @@ import {
   assignPersonToLuggage,
   deleteLuggage,
   deletePerson,
+  hasDuplicateName,
   luggageWeight,
   parseGiftCenter,
   removeGift,
@@ -347,4 +348,15 @@ test('deleting a luggage leaves people and gifts untouched', () => {
   deleteLuggage(luggages, 'l1')
 
   assert.deepEqual(luggages.map((l) => l.id), ['l2'])
+})
+
+test('detects duplicate names ignoring case and surrounding spaces', () => {
+  const items = [
+    { id: 'a', name: 'Chocolate Box' },
+    { id: 'b', name: 'Rose Bouquet' },
+  ]
+
+  assert.equal(hasDuplicateName('  chocolate box ', items), true)
+  assert.equal(hasDuplicateName('Wine Bottle', items), false)
+  assert.equal(hasDuplicateName('Chocolate Box', items, 'a'), false)
 })

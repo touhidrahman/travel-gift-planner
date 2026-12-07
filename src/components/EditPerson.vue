@@ -1,9 +1,11 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
+import { hasDuplicateName } from '../gifts.js'
 import EditDialogShell from './EditDialogShell.vue'
 
 const props = defineProps({
   item: { type: Object, required: true },
+  existing: { type: Array, default: () => [] },
 })
 const emit = defineEmits(['save', 'close'])
 
@@ -18,6 +20,11 @@ function submit() {
   const name = form.name.trim()
   if (!name) {
     error.value = 'Name is required.'
+    return
+  }
+
+  if (hasDuplicateName(name, props.existing, form.id)) {
+    error.value = 'A person with this name already exists.'
     return
   }
 
