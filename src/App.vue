@@ -28,6 +28,7 @@ const {
 } = useGiftCenter()
 
 const showLuggages = ref(false)
+const unit = ref('kg')
 const editing = ref(null)
 const dataDialog = ref(null)
 
@@ -157,18 +158,48 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             </span>
           </p>
         </div>
-        <button
-          type="button"
-          class="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-white px-4 py-2 text-sm font-semibold text-rose-700 shadow-sm transition hover:border-rose-300 hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
-          @click="showLuggages = !showLuggages"
-        >
-          {{ showLuggages ? 'Hide Luggage Column' : 'Show Luggage Column' }}
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-medium text-rose-500">Weight Unit</span>
+            <div
+              class="inline-flex gap-0.5 rounded-lg bg-rose-100 p-0.5 text-xs font-semibold"
+              role="group"
+              aria-label="Weight unit"
+            >
+              <button
+                type="button"
+                class="rounded-md px-2.5 py-1 transition focus-visible:outline-2 focus-visible:outline-rose-500"
+                :class="unit === 'kg' ? 'bg-white text-rose-700 shadow-sm' : 'text-rose-500 hover:text-rose-700'"
+                :aria-pressed="unit === 'kg'"
+                @click="unit = 'kg'"
+              >
+                Kg
+              </button>
+              <button
+                type="button"
+                class="rounded-md px-2.5 py-1 transition focus-visible:outline-2 focus-visible:outline-rose-500"
+                :class="unit === 'lbs' ? 'bg-white text-rose-700 shadow-sm' : 'text-rose-500 hover:text-rose-700'"
+                :aria-pressed="unit === 'lbs'"
+                @click="unit = 'lbs'"
+              >
+                Lbs
+              </button>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-white px-4 py-2 text-sm font-semibold text-rose-700 shadow-sm transition hover:border-rose-300 hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
+            @click="showLuggages = !showLuggages"
+          >
+            {{ showLuggages ? 'Hide Luggage Column' : 'Show Luggage Column' }}
+          </button>
+        </div>
       </div>
 
       <div class="grid items-start gap-6" :class="showLuggages ? 'lg:grid-cols-3' : 'lg:grid-cols-2'">
         <GiftsColumn
           :gifts="gifts"
+          :unit="unit"
           @add="addGift"
           @edit="editGift"
           @remove="removeGift"
@@ -187,6 +218,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           v-if="showLuggages"
           :luggages="luggages"
           :people="people"
+          :unit="unit"
           @add="addLuggage"
           @assign="dropPersonOnLuggage"
           @remove="removePersonFromLuggage"
@@ -209,9 +241,21 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       </a>
     </footer>
 
-    <EditGift v-if="editing?.kind === 'gift'" :item="editing" @save="save" @close="editing = null" />
+    <EditGift
+      v-if="editing?.kind === 'gift'"
+      :item="editing"
+      :unit="unit"
+      @save="save"
+      @close="editing = null"
+    />
     <EditPerson v-else-if="editing?.kind === 'person'" :item="editing" @save="save" @close="editing = null" />
-    <EditLuggage v-else-if="editing?.kind === 'luggage'" :item="editing" @save="save" @close="editing = null" />
+    <EditLuggage
+      v-else-if="editing?.kind === 'luggage'"
+      :item="editing"
+      :unit="unit"
+      @save="save"
+      @close="editing = null"
+    />
     <DataDialog
       v-if="dataDialog"
       :mode="dataDialog.mode"

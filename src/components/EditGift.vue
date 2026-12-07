@@ -4,6 +4,7 @@ import EditDialogShell from './EditDialogShell.vue'
 
 const props = defineProps({
   item: { type: Object, required: true },
+  unit: { type: String, default: 'kg' },
 })
 const emit = defineEmits(['save', 'close'])
 
@@ -29,7 +30,7 @@ function submit() {
 
   const weight = Number(form.weight)
   if (!Number.isFinite(weight) || weight < 0) {
-    error.value = 'Weight must be a number in kg (0 or more).'
+    error.value = `Weight must be a number in ${props.unit} (0 or more).`
     return
   }
 
@@ -72,7 +73,7 @@ function submit() {
       </div>
       <div>
         <label for="gift-weight" class="mb-1 block text-sm font-medium text-rose-900">
-          Weight (kg) <span class="font-normal text-rose-400">/ea</span>
+          Weight ({{ unit }}) <span class="font-normal text-rose-400">/ea</span>
         </label>
         <input
           id="gift-weight"

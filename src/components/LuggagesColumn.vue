@@ -7,6 +7,7 @@ import { sortLuggages } from '../gifts.js'
 const props = defineProps({
   luggages: { type: Array, required: true },
   people: { type: Array, required: true },
+  unit: { type: String, default: 'kg' },
 })
 const emit = defineEmits(['add', 'assign', 'remove', 'delete'])
 
@@ -38,6 +39,7 @@ const sortedLuggages = computed(() => sortLuggages(props.luggages, luggageSort.v
         :key="luggage.id"
         :luggage="luggage"
         :people="people"
+        :unit="unit"
         @assign="emit('assign', luggage.id, $event)"
         @remove="emit('remove', luggage.id, $event)"
         @delete="emit('delete', luggage.id)"

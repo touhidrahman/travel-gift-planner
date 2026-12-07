@@ -5,6 +5,7 @@ import { luggageWeight, personGiftWeight } from '../gifts.js'
 const props = defineProps({
   luggage: { type: Object, required: true },
   people: { type: Array, required: true },
+  unit: { type: String, default: 'kg' },
 })
 const emit = defineEmits(['assign', 'remove', 'delete'])
 
@@ -82,7 +83,7 @@ function onDrop(event) {
       </div>
       <div class="shrink-0 text-right">
         <p class="text-base font-bold" :class="overCapacity ? 'text-rose-700' : 'text-rose-950'">
-          {{ formatWeight(totalWeight) }}<span class="text-xs font-medium text-rose-400"> / {{ luggage.capacity }} kg</span>
+          {{ formatWeight(totalWeight) }}<span class="text-xs font-medium text-rose-400"> / {{ luggage.capacity }} {{ unit }}</span>
         </p>
         <p v-if="overCapacity" class="text-xs font-medium text-rose-600">Over capacity</p>
       </div>
@@ -104,7 +105,7 @@ function onDrop(event) {
       >
         <span class="truncate font-medium text-rose-800">{{ person.name }}</span>
         <span class="flex shrink-0 items-center gap-1.5 text-rose-500">
-          {{ formatWeight(personGiftWeight(person)) }} kg
+          {{ formatWeight(personGiftWeight(person)) }} {{ unit }}
           <button
             type="button"
             class="rounded-full p-0.5 text-rose-400 transition hover:bg-rose-200 hover:text-rose-800 focus-visible:outline-2 focus-visible:outline-rose-500"

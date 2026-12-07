@@ -3,6 +3,7 @@ import { ref } from 'vue'
 
 const props = defineProps({
   gift: { type: Object, required: true },
+  unit: { type: String, default: 'kg' },
 })
 const emit = defineEmits(['edit', 'remove'])
 
@@ -77,7 +78,7 @@ function onDragStart(event) {
       >
         All assigned
       </span>
-      <span v-if="gift.weight > 0" class="truncate text-xs text-rose-400">{{ gift.weight }} kg</span>
+      <span v-if="gift.weight > 0" class="truncate text-xs text-rose-400">{{ gift.weight }} {{ unit }}</span>
     </p>
   </article>
 </template>

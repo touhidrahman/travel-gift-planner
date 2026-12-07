@@ -6,6 +6,7 @@ import { sortGifts } from '../gifts.js'
 
 const props = defineProps({
   gifts: { type: Array, required: true },
+  unit: { type: String, default: 'kg' },
 })
 const emit = defineEmits(['add', 'edit', 'remove'])
 
@@ -27,7 +28,7 @@ const totalWeightLabel = computed(() => Number(totalWeight.value.toFixed(2)))
 <template>
   <ColumnPanel title="Gifts" :count="gifts.length" add-label="Add gift" @add="emit('add')">
     <template #meta>
-      <span class="whitespace-nowrap text-xs font-medium text-rose-400">{{ totalWeightLabel }} kg</span>
+      <span class="whitespace-nowrap text-xs font-medium text-rose-400">{{ totalWeightLabel }} {{ unit }}</span>
     </template>
 
     <template #toolbar>
@@ -91,6 +92,7 @@ const totalWeightLabel = computed(() => Number(totalWeight.value.toFixed(2)))
         v-for="gift in visibleGifts"
         :key="gift.id"
         :gift="gift"
+        :unit="unit"
         @edit="emit('edit', gift)"
         @remove="emit('remove', gift.id)"
       />

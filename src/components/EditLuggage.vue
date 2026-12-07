@@ -4,6 +4,7 @@ import EditDialogShell from './EditDialogShell.vue'
 
 const props = defineProps({
   item: { type: Object, required: true },
+  unit: { type: String, default: 'kg' },
 })
 const emit = defineEmits(['save', 'close'])
 
@@ -23,7 +24,7 @@ function submit() {
 
   const capacity = Number(form.capacity)
   if (!Number.isFinite(capacity) || capacity <= 0) {
-    error.value = 'Capacity must be a number in kg greater than 0.'
+    error.value = `Capacity must be a number in ${props.unit} greater than 0.`
     return
   }
 
@@ -47,7 +48,7 @@ function submit() {
     </div>
 
     <div>
-      <label for="luggage-capacity" class="mb-1 block text-sm font-medium text-rose-900">Capacity (kg)</label>
+      <label for="luggage-capacity" class="mb-1 block text-sm font-medium text-rose-900">Capacity ({{ unit }})</label>
       <input
         id="luggage-capacity"
         v-model.number="form.capacity"

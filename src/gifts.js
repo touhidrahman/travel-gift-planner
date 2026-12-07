@@ -50,7 +50,7 @@ export function parseGiftCenter(raw) {
     if (giftIds.has(gift.id)) return { error: 'Gift ids must be unique.' }
     giftIds.add(gift.id)
     const weight = weightInKg(gift.weight)
-    if (weight === null) return { error: 'Weights must be numbers in kilograms.' }
+    if (weight === null) return { error: 'Weights must be numbers.' }
     gifts.push({
       id: gift.id,
       name: gift.name,
@@ -90,7 +90,7 @@ export function parseGiftCenter(raw) {
       if (assignmentIds.has(assignment.id)) return { error: 'Assignment ids must be unique within a person.' }
       assignmentIds.add(assignment.id)
       const weight = weightInKg(assignment.weight)
-      if (weight === null) return { error: 'Weights must be numbers in kilograms.' }
+      if (weight === null) return { error: 'Weights must be numbers.' }
       assignments.push({
         id: assignment.id,
         giftId: assignment.giftId,
@@ -134,7 +134,7 @@ export function parseGiftCenter(raw) {
       luggage.capacity <= 0 ||
       !Array.isArray(luggage.personIds)
     ) {
-      return { error: 'Every luggage needs a unique id, a name, a capacity above 0 kg, and a personIds array.' }
+      return { error: 'Every luggage needs a unique id, a name, a capacity above 0, and a personIds array.' }
     }
     if (luggageIds.has(luggage.id)) return { error: 'Luggage ids must be unique.' }
     luggageIds.add(luggage.id)
