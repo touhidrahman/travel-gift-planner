@@ -1,0 +1,186 @@
+<script setup>
+import { ref, watch } from 'vue'
+import GiftCard from './components/GiftCard.vue'
+import PersonCard from './components/PersonCard.vue'
+import EditDialog from './components/EditDialog.vue'
+import { assignGift, uid, unassignGift } from './gifts.js'
+
+const STORAGE_KEY = 'gift-center-v1'
+
+function seedState() {
+  return {
+    gifts: [
+      { id: uid(), name: 'Chocolate Box', quantity: 3, weight: '400 g', note: 'Belgian dark chocolate' },
+      { id: uid(), name: 'Rose Bouquet', quantity: 2, weight: '1 kg', note: 'Deep pink roses' },
+      { id: uid(), name: 'Scented Candle', quantity: 1, weight: '250 g', note: 'Vanilla' },
+      { id: uid(), name: 'Wine Bottle', quantity: 2, weight: '750 ml', note: '' },
+    ],
+    people: [
+      { id: uid(), name: 'Alice', assignments: [] },
+      { id: uid(), name: 'Bob', assignments: [] },
+      { id: uid(), name: 'Charlie', assignments: [] },
+    ],
+  }
+}
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
+    if (Array.isArray(saved?.gifts) && Array.isArray(saved?.people)) return saved
+  } catch {
+    // Corrupted storage falls back to fresh seed data.
+  }
+  return seedState()
+}
+
+const initial = loadState()
+const gifts = ref(initial.gifts)
+const people = ref(initial.people)
+const editing = ref(null)
+
+watch(
+  [gifts, people],
+  () => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ gifts: gifts.value, people: people.value }))
+    } catch {
+      // Storage can be unavailable (private mode / quota); the app still works in memory.
+    }
+  },
+  { deep: true },
+)
+
+function addGift() {
+  editing.value = { kind: 'gift', id: null, name: '', quantity: 1, weight: '', note: '' }
+}
+
+function editGift(gift) {
+  editing.value = { kind: 'gift', ...gift }
+}
+
+function addPerson() {
+  editing.value = { kind: 'person', id: null, name: '' }
+}
+
+function editPerson(person) {
+  editing.value = { kind: 'person', id: person.id, name: person.name }
+}
+
+function save(form) {
+  if (form.kind === 'gift') {
+    const existing = gifts.value.find((g) => g.id === form.id)
+    const values = { name: form.name, quantity: form.quantity, weight: form.weight, note: form.note }
+    if (existing) Object.assign(existing, values)
+    else gifts.value.push({ id: uid(), ...values })
+  } else {
+    const existing = people.value.find((p) => p.id === form.id)
+    if (existing) existing.name = form.name
+    else people.value.push({ id: uid(), name: form.name, assignments: [] })
+  }
+  editing.value = null
+}
+
+function dropGiftOnPerson(personId, giftId) {
+  assignGift({ gifts: gifts.value, people: people.value }, personId, giftId)
+}
+
+function removeGiftFromPerson(personId, assignmentId) {
+  unassignGift({ gifts: gifts.value, people: people.value }, personId, assignmentId)
+}
+</script>
+
+<template>
+  <div class="min-h-screen bg-rose-50 text-rose-950">
+    <header class="bg-gradient-to-br from-rose-600 via-rose-700 to-pink-800 text-white shadow-sm">
+      <div class="mx-auto flex max-w-7xl items-center gap-4 px-4 py-7 sm:px-6">
+        <div class="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/25">
+          <svg viewBox="0 0 24 24" fill="currentColor" class="size-6" aria-hidden="true">
+            <path
+              d="M9.375 3a1.875 1.875 0 0 0 0 3.75h1.875v1.5H5.25A1.75 1.75 0 0 0 3.5 10v2.25h6.94a2.25 2.25 0 0 1 4.12 0h6.94V10a1.75 1.75 0 0 0-1.75-1.75h-6V6.75h1.875a1.875 1.875 0 1 0 0-3.75 3.75 3.75 0 0 0-3 1.5 3.75 3.75 0 0 0-3-1.5Z"
+            />
+            <path
+              d="M3.5 13.75v4.5c0 .966.784 1.75 1.75 1.75h5.5v-6.25h-7.25ZM12.75 20h5.5a1.75 1.75 0 0 0 1.75-1.75v-4.5h-7.25V20Z"
+            />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">Gift Center</h1>
+          <p class="text-sm text-rose-100">Drag gifts onto people. Double-click any card to edit it.</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <div class="grid items-start gap-6 lg:grid-cols-2">
+        <section class="overflow-hidden rounded-2xl border border-rose-100 bg-white shadow-sm">
+          <div class="flex items-center justify-between gap-3 border-b border-rose-100 px-4 py-3">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold uppercase tracking-wider text-rose-700">Gifts</h2>
+              <span class="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-700">
+                {{ gifts.length }}
+              </span>
+            </div>
+            <button
+              type="button"
+              class="inline-flex items-center gap-1 rounded-full bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
+              @click="addGift"
+            >
+              <svg viewBox="0 0 20 20" fill="currentColor" class="size-3.5" aria-hidden="true">
+                <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
+              </svg>
+              Add gift
+            </button>
+          </div>
+
+          <div class="min-h-48 p-4" @dblclick.self="addGift">
+            <div v-if="gifts.length" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" @dblclick.self="addGift">
+              <GiftCard v-for="gift in gifts" :key="gift.id" :gift="gift" @edit="editGift(gift)" />
+            </div>
+            <p v-else class="pointer-events-none py-12 text-center text-sm text-rose-400">
+              No gifts yet. Double-click here or use “Add gift”.
+            </p>
+          </div>
+        </section>
+
+        <section class="overflow-hidden rounded-2xl border border-rose-100 bg-white shadow-sm">
+          <div class="flex items-center justify-between gap-3 border-b border-rose-100 px-4 py-3">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold uppercase tracking-wider text-rose-700">People</h2>
+              <span class="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-700">
+                {{ people.length }}
+              </span>
+            </div>
+            <button
+              type="button"
+              class="inline-flex items-center gap-1 rounded-full bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
+              @click="addPerson"
+            >
+              <svg viewBox="0 0 20 20" fill="currentColor" class="size-3.5" aria-hidden="true">
+                <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
+              </svg>
+              Add person
+            </button>
+          </div>
+
+          <div class="min-h-48 p-4" @dblclick.self="addPerson">
+            <div v-if="people.length" class="grid gap-3 sm:grid-cols-2" @dblclick.self="addPerson">
+              <PersonCard
+                v-for="person in people"
+                :key="person.id"
+                :person="person"
+                @edit="editPerson(person)"
+                @assign="dropGiftOnPerson(person.id, $event)"
+                @remove="removeGiftFromPerson(person.id, $event)"
+              />
+            </div>
+            <p v-else class="pointer-events-none py-12 text-center text-sm text-rose-400">
+              No people yet. Double-click here or use “Add person”.
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <EditDialog v-if="editing" :item="editing" @save="save" @close="editing = null" />
+  </div>
+</template>
