@@ -5,6 +5,7 @@ import {
   assignPersonToLuggage,
   luggageWeight,
   parseGiftCenter,
+  removeGift,
   sortGifts,
   sortPeople,
   unassignGift,
@@ -209,4 +210,36 @@ test('moves a person between luggages and totals their gift weights', () => {
 
   unassignPersonFromLuggage(state.luggages, 'l2', 'p1')
   assert.deepEqual(state.luggages[1].personIds, [])
+})
+
+test('removing a gift also clears its assigned units from people', () => {
+  const state = {
+    gifts: [
+      { id: 'g1', name: 'Mug', quantity: 2, weight: 1, note: '' },
+      { id: 'g2', name: 'Tea', quantity: 1, weight: 0.2, note: '' },
+    ],
+    people: [
+      {
+        id: 'p1',
+        name: 'Alice',
+        assignments: [
+          { id: 'a1', giftId: 'g1', name: 'Mug', weight: 1, note: '' },
+          { id: 'a2', giftId: 'g2', name: 'Tea', weight: 0.2, note: '' },
+        ],
+      },
+      {
+        id: 'p2',
+        name: 'Bob',
+        assignments: [{ id: 'a3', giftId: 'g1', name: 'Mug', weight: 1, note: '' }],
+      },
+    ],
+    luggages: [{ id: 'l1', name: 'Carry-on', capacity: 5, personIds: ['p1', 'p2'] }],
+  }
+
+  removeGift(state, 'g1')
+
+  assert.deepEqual(state.gifts.map((g) => g.id), ['g2'])
+  assert.deepEqual(state.people[0].assignments.map((a) => a.id), ['a2'])
+  assert.equal(state.people[1].assignments.length, 0)
+  assert.ok(Math.abs(luggageWeight(state.luggages[0], state.people) - 0.2) < 1e-9)
 })

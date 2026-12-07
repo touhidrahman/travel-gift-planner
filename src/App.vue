@@ -20,6 +20,7 @@ const {
   restoreGift,
   dropPersonOnLuggage,
   removePersonFromLuggage,
+  deleteGift,
   clearAll,
   importState,
 } = useGiftCenter()
@@ -55,6 +56,11 @@ function save(form) {
   editing.value = null
 }
 
+function removeGift(giftId) {
+  if (!confirm('Remove this gift? Any units assigned to people will be removed too.')) return
+  deleteGift(giftId)
+}
+
 function resetData() {
   if (!confirm('Reset all gifts, people, and luggages? This cannot be undone.')) return
   clearAll()
@@ -82,7 +88,7 @@ function importData(raw) {
   <div class="min-h-screen bg-rose-50 text-rose-950">
     <AppHeader @reset="resetData" @import="openImport" @export="openExport" />
 
-    <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+    <main class="mx-auto max-w-7xl px-4 pt-6 pb-20 sm:px-6">
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p class="text-sm text-rose-500">Drag gifts onto people. Double-click any card to edit it.</p>
         <button
@@ -95,7 +101,13 @@ function importData(raw) {
       </div>
 
       <div class="grid items-start gap-6" :class="showLuggages ? 'lg:grid-cols-3' : 'lg:grid-cols-2'">
-        <GiftsColumn :gifts="gifts" :show-luggages="showLuggages" @add="addGift" @edit="editGift" />
+        <GiftsColumn
+          :gifts="gifts"
+          :show-luggages="showLuggages"
+          @add="addGift"
+          @edit="editGift"
+          @remove="removeGift"
+        />
         <PeopleColumn
           :people="people"
           :assigned-person-ids="assignedPersonIds"
@@ -115,6 +127,20 @@ function importData(raw) {
         />
       </div>
     </main>
+
+    <footer
+      class="fixed inset-x-0 bottom-0 z-20 border-t border-rose-100 bg-rose-50/95 py-3 text-center text-xs text-rose-400 backdrop-blur"
+    >
+      Developed with <span aria-hidden="true">❤️</span> by
+      <a
+        href="https://touhidrahman.me"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="font-medium text-rose-600 underline-offset-2 transition hover:underline"
+      >
+        Touhid Rahman
+      </a>
+    </footer>
 
     <EditGift v-if="editing?.kind === 'gift'" :item="editing" @save="save" @close="editing = null" />
     <EditPerson v-else-if="editing?.kind === 'person'" :item="editing" @save="save" @close="editing = null" />

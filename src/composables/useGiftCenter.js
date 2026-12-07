@@ -3,6 +3,7 @@ import {
   assignGift,
   assignPersonToLuggage,
   parseGiftCenter,
+  removeGift,
   uid,
   unassignGift,
   unassignPersonFromLuggage,
@@ -98,6 +99,10 @@ export function useGiftCenter() {
     unassignPersonFromLuggage(luggages.value, luggageId, personId)
   }
 
+  function deleteGift(giftId) {
+    removeGift({ gifts: gifts.value, people: people.value }, giftId)
+  }
+
   function clearAll() {
     gifts.value = []
     people.value = []
@@ -123,6 +128,7 @@ export function useGiftCenter() {
     restoreGift,
     dropPersonOnLuggage,
     removePersonFromLuggage,
+    deleteGift,
     clearAll,
     importState,
   }

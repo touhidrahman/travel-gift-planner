@@ -195,6 +195,16 @@ export function unassignPersonFromLuggage(luggages, luggageId, personId) {
   luggage.personIds = luggage.personIds.filter((id) => id !== personId)
 }
 
+// Delete a gift and every unit of it already assigned to people.
+export function removeGift({ gifts, people }, giftId) {
+  const index = gifts.findIndex((g) => g.id === giftId)
+  if (index !== -1) gifts.splice(index, 1)
+
+  for (const person of people) {
+    person.assignments = person.assignments.filter((assignment) => assignment.giftId !== giftId)
+  }
+}
+
 export function personGiftWeight(person) {
   return person.assignments.reduce((sum, assignment) => sum + assignment.weight, 0)
 }

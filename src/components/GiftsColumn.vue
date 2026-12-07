@@ -8,7 +8,7 @@ const props = defineProps({
   gifts: { type: Array, required: true },
   showLuggages: { type: Boolean, default: false },
 })
-const emit = defineEmits(['add', 'edit'])
+const emit = defineEmits(['add', 'edit', 'remove'])
 
 const giftSort = ref('name-asc')
 const sortedGifts = computed(() => sortGifts(props.gifts, giftSort.value))
@@ -38,7 +38,13 @@ const sortedGifts = computed(() => sortGifts(props.gifts, giftSort.value))
       :class="showLuggages ? '2xl:grid-cols-2' : 'sm:grid-cols-2 xl:grid-cols-3'"
       @dblclick.self="emit('add')"
     >
-      <GiftCard v-for="gift in sortedGifts" :key="gift.id" :gift="gift" @edit="emit('edit', gift)" />
+      <GiftCard
+        v-for="gift in sortedGifts"
+        :key="gift.id"
+        :gift="gift"
+        @edit="emit('edit', gift)"
+        @remove="emit('remove', gift.id)"
+      />
     </div>
     <p v-else class="pointer-events-none py-12 text-center text-sm text-rose-400">
       No gifts yet. Double-click here or use “Add gift”.
